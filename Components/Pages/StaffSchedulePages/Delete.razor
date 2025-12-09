@@ -1,0 +1,67 @@
+﻿@page "/staffschedules/delete"
+@using Microsoft.EntityFrameworkCore
+@using FargoSpaCompany.Models
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>StaffSchedule</h2>
+    <hr />
+    @if (staffschedule is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Employee_ID</dt>
+            <dd class="col-sm-10">@staffschedule.Employee_ID</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Start_Time</dt>
+            <dd class="col-sm-10">@staffschedule.Start_Time</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">End_Time</dt>
+            <dd class="col-sm-10">@staffschedule.End_Time</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Day</dt>
+            <dd class="col-sm-10">@staffschedule.Day</dd>
+        </dl>
+        <EditForm method="post" Model="staffschedule" OnValidSubmit="DeleteStaffSchedule" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(staffschedule is null)">Delete</button> |
+            <a href="/staffschedules">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private StaffSchedule? staffschedule;
+
+    [SupplyParameterFromQuery]
+    private int ID { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        staffschedule = await context.StaffSchedules.FirstOrDefaultAsync(m => m.ID == ID);
+
+        if (staffschedule is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteStaffSchedule()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.StaffSchedules.Remove(staffschedule!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/staffschedules");
+    }
+}

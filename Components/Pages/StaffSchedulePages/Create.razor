@@ -1,0 +1,59 @@
+﻿@page "/staffschedules/create"
+@using Microsoft.EntityFrameworkCore
+@using FargoSpaCompany.Models
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>StaffSchedule</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="StaffSchedule" OnValidSubmit="AddStaffSchedule" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="employee_id" class="form-label">Employee_ID:</label> 
+                <InputNumber id="employee_id" @bind-Value="StaffSchedule.Employee_ID" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => StaffSchedule.Employee_ID" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="start_time" class="form-label">Start_Time:</label> 
+                <InputText id="start_time" @bind-Value="StaffSchedule.Start_Time" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => StaffSchedule.Start_Time" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="end_time" class="form-label">End_Time:</label> 
+                <InputText id="end_time" @bind-Value="StaffSchedule.End_Time" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => StaffSchedule.End_Time" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="day" class="form-label">Day:</label> 
+                <InputText id="day" @bind-Value="StaffSchedule.Day" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => StaffSchedule.Day" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/staffschedules">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private StaffSchedule StaffSchedule { get; set; } = new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddStaffSchedule()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.StaffSchedules.Add(StaffSchedule);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/staffschedules");
+    }
+}
