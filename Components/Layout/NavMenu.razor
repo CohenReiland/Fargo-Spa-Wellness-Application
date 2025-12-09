@@ -1,10 +1,9 @@
 ﻿@implements IDisposable
-
 @inject NavigationManager NavigationManager
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">FargoSpaCompany</a>
+        <a class="navbar-brand" href="">Fargo Spa & Wellness</a>
     </div>
 </div>
 
@@ -18,24 +17,56 @@
             </NavLink>
         </div>
 
+        <!-- Public pages - everyone can see (including Guest) -->
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
+            <NavLink class="nav-link" href="services">
+                <span class="bi bi-flower1" aria-hidden="true"></span> Services
             </NavLink>
         </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
+        <!-- Registered User pages -->
+        <AuthorizeView Roles="Registered,Staff,Admin">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="appointments">
+                    <span class="bi bi-calendar-check" aria-hidden="true"></span> My Appointments
+                </NavLink>
+            </div>
+        </AuthorizeView>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="auth">
-                <span class="bi bi-lock-nav-menu" aria-hidden="true"></span> Auth Required
-            </NavLink>
-        </div>
+        <!-- Staff pages -->
+        <AuthorizeView Roles="Staff,Admin">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="staffschedules">
+                    <span class="bi bi-clock" aria-hidden="true"></span> My Schedule
+                </NavLink>
+            </div>
+        </AuthorizeView>
 
+        <!-- Admin pages only -->
+        <AuthorizeView Roles="Admin">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="appointments/manage">
+                    <span class="bi bi-calendar3" aria-hidden="true"></span> Manage Appointments
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="employees">
+                    <span class="bi bi-people" aria-hidden="true"></span> Staff Management
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="users">
+                    <span class="bi bi-person-lines-fill" aria-hidden="true"></span> User Management
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="staffschedules/manage">
+                    <span class="bi bi-calendar2-week" aria-hidden="true"></span> Staff Schedules
+                </NavLink>
+            </div>
+        </AuthorizeView>
+
+        <!-- Account section -->
         <AuthorizeView>
             <Authorized>
                 <div class="nav-item px-3">
@@ -89,4 +120,3 @@
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
 }
-
