@@ -1,0 +1,79 @@
+﻿@page "/appointments/create"
+@using Microsoft.EntityFrameworkCore
+@using FargoSpaCompany.Models
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Appointment</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Appointment" OnValidSubmit="AddAppointment" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="date" class="form-label">Date:</label> 
+                <InputDate id="date" @bind-Value="Appointment.Date" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Appointment.Date" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="start_time" class="form-label">Start_Time:</label> 
+                <InputText id="start_time" @bind-Value="Appointment.Start_Time" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Appointment.Start_Time" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="end_time" class="form-label">End_Time:</label> 
+                <InputText id="end_time" @bind-Value="Appointment.End_Time" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Appointment.End_Time" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="status" class="form-label">Status:</label> 
+                <InputText id="status" @bind-Value="Appointment.Status" class="form-control" /> 
+                <ValidationMessage For="() => Appointment.Status" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="notes" class="form-label">Notes:</label> 
+                <InputText id="notes" @bind-Value="Appointment.Notes" class="form-control" /> 
+                <ValidationMessage For="() => Appointment.Notes" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="user_id" class="form-label">User_ID:</label> 
+                <InputNumber id="user_id" @bind-Value="Appointment.User_ID" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Appointment.User_ID" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="employee_id" class="form-label">Employee_ID:</label> 
+                <InputNumber id="employee_id" @bind-Value="Appointment.Employee_ID" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Appointment.Employee_ID" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="service_id" class="form-label">Service_ID:</label> 
+                <InputNumber id="service_id" @bind-Value="Appointment.Service_ID" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Appointment.Service_ID" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/appointments">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Appointment Appointment { get; set; } = new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddAppointment()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Appointments.Add(Appointment);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/appointments");
+    }
+}

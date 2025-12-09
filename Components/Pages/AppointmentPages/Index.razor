@@ -1,0 +1,43 @@
+﻿@page "/appointments"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using FargoSpaCompany.Models
+@using FargoSpaCompany.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="appointments/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Appointments">
+    <PropertyColumn Property="appointment => appointment.Date" />
+    <PropertyColumn Property="appointment => appointment.Start_Time" />
+    <PropertyColumn Property="appointment => appointment.End_Time" />
+    <PropertyColumn Property="appointment => appointment.Status" />
+    <PropertyColumn Property="appointment => appointment.Notes" />
+    <PropertyColumn Property="appointment => appointment.User_ID" />
+    <PropertyColumn Property="appointment => appointment.Employee_ID" />
+    <PropertyColumn Property="appointment => appointment.Service_ID" />
+
+    <TemplateColumn Context="appointment">
+        <a href="@($"appointments/edit?id={appointment.ID}")">Edit</a> |
+        <a href="@($"appointments/details?id={appointment.ID}")">Details</a> |
+        <a href="@($"appointments/delete?id={appointment.ID}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

@@ -1,0 +1,60 @@
+﻿@page "/appointments/details"
+@using Microsoft.EntityFrameworkCore
+@using FargoSpaCompany.Models
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Appointment</h2>
+    <hr />
+    @if (appointment is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Date</dt>
+            <dd class="col-sm-10">@appointment.Date</dd>
+            <dt class="col-sm-2">Start_Time</dt>
+            <dd class="col-sm-10">@appointment.Start_Time</dd>
+            <dt class="col-sm-2">End_Time</dt>
+            <dd class="col-sm-10">@appointment.End_Time</dd>
+            <dt class="col-sm-2">Status</dt>
+            <dd class="col-sm-10">@appointment.Status</dd>
+            <dt class="col-sm-2">Notes</dt>
+            <dd class="col-sm-10">@appointment.Notes</dd>
+            <dt class="col-sm-2">User_ID</dt>
+            <dd class="col-sm-10">@appointment.User_ID</dd>
+            <dt class="col-sm-2">Employee_ID</dt>
+            <dd class="col-sm-10">@appointment.Employee_ID</dd>
+            <dt class="col-sm-2">Service_ID</dt>
+            <dd class="col-sm-10">@appointment.Service_ID</dd>
+        </dl>
+        <div>
+            <a href="@($"/appointments/edit?id={appointment.ID}")">Edit</a> |
+            <a href="@($"/appointments")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Appointment? appointment;
+
+    [SupplyParameterFromQuery]
+    private int ID { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        appointment = await context.Appointments.FirstOrDefaultAsync(m => m.ID == ID);
+
+        if (appointment is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}
