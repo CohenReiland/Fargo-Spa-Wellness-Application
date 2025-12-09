@@ -1,0 +1,52 @@
+﻿@page "/services/details"
+@using Microsoft.EntityFrameworkCore
+@using FargoSpaCompany.Models
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Service</h2>
+    <hr />
+    @if (service is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Name</dt>
+            <dd class="col-sm-10">@service.Name</dd>
+            <dt class="col-sm-2">Description</dt>
+            <dd class="col-sm-10">@service.Description</dd>
+            <dt class="col-sm-2">Duration</dt>
+            <dd class="col-sm-10">@service.Duration</dd>
+            <dt class="col-sm-2">Cost</dt>
+            <dd class="col-sm-10">@service.Cost</dd>
+        </dl>
+        <div>
+            <a href="@($"/services/edit?id={service.ID}")">Edit</a> |
+            <a href="@($"/services")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Service? service;
+
+    [SupplyParameterFromQuery]
+    private int ID { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        service = await context.Services.FirstOrDefaultAsync(m => m.ID == ID);
+
+        if (service is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

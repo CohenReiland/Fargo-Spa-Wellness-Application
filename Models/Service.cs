@@ -5,7 +5,6 @@ namespace FargoSpaCompany.Models
 {
     public class Service
     {
-
         public int ID { get; set; }
 
         [Required]
@@ -13,9 +12,9 @@ namespace FargoSpaCompany.Models
         public string? Name { get; set; }
 
         [Required]
+        [StringLength(500)]
         public string? Description { get; set; }
 
-        //Duration in minutes Ex: 60 = 1 Hour
         [Required]
         public int Duration { get; set; }
 
@@ -23,6 +22,5 @@ namespace FargoSpaCompany.Models
         [DataType(DataType.Currency)]
         [Column(TypeName = "decimal(18, 2)")]
         public decimal Cost { get; set; }
-
     }
 }
