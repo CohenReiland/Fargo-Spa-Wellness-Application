@@ -1,0 +1,129 @@
+﻿@page "/employees/edit"
+@using Microsoft.EntityFrameworkCore
+@using FargoSpaCompany.Models
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Employee</h2>
+<hr />
+@if (Employee is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Employee" OnValidSubmit="UpdateEmployee" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Employee.ID" value="@Employee.ID" />
+                <div class="mb-3">
+                    <label for="job_title" class="form-label">Job_Title:</label>
+                    <InputText id="job_title" @bind-Value="Employee.Job_Title" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Employee.Job_Title" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="salary" class="form-label">Salary:</label>
+                    <InputNumber id="salary" @bind-Value="Employee.Salary" class="form-control" />
+                    <ValidationMessage For="() => Employee.Salary" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="personal_bio" class="form-label">Personal_Bio:</label>
+                    <InputText id="personal_bio" @bind-Value="Employee.Personal_Bio" class="form-control" />
+                    <ValidationMessage For="() => Employee.Personal_Bio" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="specialty" class="form-label">Specialty:</label>
+                    <InputText id="specialty" @bind-Value="Employee.Specialty" class="form-control" />
+                    <ValidationMessage For="() => Employee.Specialty" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username:</label>
+                    <InputText id="username" @bind-Value="Employee.Username" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Employee.Username" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password:</label>
+                    <InputText id="password" @bind-Value="Employee.Password" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Employee.Password" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="first_name" class="form-label">First_Name:</label>
+                    <InputText id="first_name" @bind-Value="Employee.First_Name" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Employee.First_Name" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="last_name" class="form-label">Last_Name:</label>
+                    <InputText id="last_name" @bind-Value="Employee.Last_Name" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Employee.Last_Name" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="role" class="form-label">Role:</label>
+                    <InputText id="role" @bind-Value="Employee.Role" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Employee.Role" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/employees">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int ID { get; set; }
+
+    [SupplyParameterFromForm]
+    private Employee? Employee { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Employee ??= await context.Employees.FirstOrDefaultAsync(m => m.ID == ID);
+
+        if (Employee is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateEmployee()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Employee!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!EmployeeExists(Employee!.ID))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/employees");
+    }
+
+    private bool EmployeeExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Employees.Any(e => e.ID == id);
+    }
+}
