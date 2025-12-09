@@ -1,0 +1,64 @@
+﻿@page "/users/create"
+@using Microsoft.EntityFrameworkCore
+@using FargoSpaCompany.Models
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>User</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="User" OnValidSubmit="AddUser" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="username" class="form-label">Username:</label> 
+                <InputText id="username" @bind-Value="User.Username" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => User.Username" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="password" class="form-label">Password:</label> 
+                <InputText id="password" @bind-Value="User.Password" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => User.Password" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="first_name" class="form-label">First_Name:</label> 
+                <InputText id="first_name" @bind-Value="User.First_Name" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => User.First_Name" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="last_name" class="form-label">Last_Name:</label> 
+                <InputText id="last_name" @bind-Value="User.Last_Name" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => User.Last_Name" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="role" class="form-label">Role:</label> 
+                <InputText id="role" @bind-Value="User.Role" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => User.Role" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/users">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private User User { get; set; } = new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddUser()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.DomainUsers.Add(User);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/users");
+    }
+}

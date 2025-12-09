@@ -1,0 +1,40 @@
+﻿@page "/users"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using FargoSpaCompany.Models
+@using FargoSpaCompany.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="users/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.DomainUsers">
+    <PropertyColumn Property="user => user.Username" />
+    <PropertyColumn Property="user => user.Password" />
+    <PropertyColumn Property="user => user.First_Name" />
+    <PropertyColumn Property="user => user.Last_Name" />
+    <PropertyColumn Property="user => user.Role" />
+
+    <TemplateColumn Context="user">
+        <a href="@($"users/edit?id={user.ID}")">Edit</a> |
+        <a href="@($"users/details?id={user.ID}")">Details</a> |
+        <a href="@($"users/delete?id={user.ID}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
