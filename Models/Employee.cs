@@ -3,7 +3,11 @@
 namespace FargoSpaCompany.Models
 {
     public class Employee : User
-{
+    {
+        public Employee()
+        {
+            Role = "Staff";
+        }
 
         [Required]
         [StringLength(50)]

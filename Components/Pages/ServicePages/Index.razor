@@ -1,39 +1,69 @@
 ﻿@page "/services"
+@rendermode InteractiveServer
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using FargoSpaCompany.Models
 @using FargoSpaCompany.Data
-@implements IAsyncDisposable
-@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@using System.Security.Claims
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>Index</PageTitle>
 
 <h1>Index</h1>
 
-<p>
-    <a href="services/create">Create New</a>
-</p>
+<AuthorizeView Roles="Admin">
+    <p>
+        <a href="services/create">Create New</a>
+    </p>
+</AuthorizeView>
 
 <QuickGrid Class="table" Items="context.Services">
     <PropertyColumn Property="service => service.Name" />
     <PropertyColumn Property="service => service.Description" />
     <PropertyColumn Property="service => service.Duration" />
-    <PropertyColumn Property="service => service.Cost" />
+
+    @if (showCostColumn)
+    {
+        <PropertyColumn Property="service => service.Cost" />
+    }
 
     <TemplateColumn Context="service">
-        <a href="@($"services/edit?id={service.ID}")">Edit</a> |
-        <a href="@($"services/details?id={service.ID}")">Details</a> |
-        <a href="@($"services/delete?id={service.ID}")">Delete</a>
+        <AuthorizeView Roles="Admin">
+            <Authorized>
+                <a href="@($"services/edit?id={service.ID}")">Edit</a> |
+                <a href="@($"services/details?id={service.ID}")">Details</a> |
+                <a href="@($"services/delete?id={service.ID}")">Delete</a>
+            </Authorized>
+        </AuthorizeView>
     </TemplateColumn>
 </QuickGrid>
 
 @code {
     private ApplicationDbContext context = default!;
+    private bool showCostColumn;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         context = DbFactory.CreateDbContext();
-    }
 
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        var identityUserId = user.FindFirst(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+
+        if (!string.IsNullOrEmpty(identityUserId))
+        {
+            var currentUser = context.DomainUsers.FirstOrDefault(u => u.IdentityUserId == identityUserId);
+            if (currentUser != null)
+            {
+                showCostColumn = currentUser.Role == "Registered"
+                              || currentUser.Role == "Staff"
+                              || currentUser.Role == "Admin";
+            }
+            System.Diagnostics.Debug.WriteLine("");
+            System.Diagnostics.Debug.WriteLine($"Current User Role: {currentUser?.Role}, ShowCostColumn: {showCostColumn}");
+            System.Diagnostics.Debug.WriteLine("");
+        }
+    }
 }
