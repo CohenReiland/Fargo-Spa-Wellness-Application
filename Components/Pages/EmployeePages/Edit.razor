@@ -48,11 +48,6 @@ else
                     <ValidationMessage For="() => Employee.Username" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="password" class="form-label">Password:</label>
-                    <InputText id="password" @bind-Value="Employee.Password" class="form-control" aria-required="true"/>
-                    <ValidationMessage For="() => Employee.Password" class="text-danger" />
-                </div>
-                <div class="mb-3">
                     <label for="first_name" class="form-label">First_Name:</label>
                     <InputText id="first_name" @bind-Value="Employee.First_Name" class="form-control" aria-required="true"/>
                     <ValidationMessage For="() => Employee.First_Name" class="text-danger" />

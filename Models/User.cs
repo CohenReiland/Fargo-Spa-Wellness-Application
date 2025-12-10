@@ -6,13 +6,17 @@ namespace FargoSpaCompany.Models
     {
         public int ID { get; set; }
 
+        // Link to Identity user
+        public string? IdentityUserId { get; set; }
+
         [Required]
         [StringLength(50)]
         public string? Username { get; set; }
 
-        [Required]
-        [StringLength(50)]
-        public string? Password { get; set; }
+        // Remove Password - Identity handles this now
+        // [Required]
+        // [StringLength(50)]
+        // public string? Password { get; set; }
 
         [Required]
         [StringLength(35)]
@@ -23,6 +27,6 @@ namespace FargoSpaCompany.Models
         public string? Last_Name { get; set; }
 
         [Required]
-        public string Role { get; set; } = "Guest";
+        public string Role { get; set; } = "Registered";  // Changed default from Guest to Registered
     }
 }

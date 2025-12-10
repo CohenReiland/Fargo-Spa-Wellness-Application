@@ -19,12 +19,7 @@
                 <label for="username" class="form-label">Username:</label> 
                 <InputText id="username" @bind-Value="User.Username" class="form-control" aria-required="true"/> 
                 <ValidationMessage For="() => User.Username" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="password" class="form-label">Password:</label> 
-                <InputText id="password" @bind-Value="User.Password" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => User.Password" class="text-danger" /> 
-            </div>        
+            </div>                
             <div class="mb-3">
                 <label for="first_name" class="form-label">First_Name:</label> 
                 <InputText id="first_name" @bind-Value="User.First_Name" class="form-control" aria-required="true"/> 
