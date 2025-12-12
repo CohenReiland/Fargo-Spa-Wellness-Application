@@ -31,11 +31,11 @@
     <TemplateColumn Context="service">
         <AuthorizeView Roles="Admin">
             <Authorized>
-                <a href="@($"services/edit?id={service.ID}")">Edit</a> |
-                <a href="@($"services/details?id={service.ID}")">Details</a> |
-                <a href="@($"services/delete?id={service.ID}")">Delete</a>
+                <a href="@($"services/edit?id={service.ID}")">Edit</a>  |
+                <a href="@($"services/delete?id={service.ID}")">Delete</a> |
             </Authorized>
         </AuthorizeView>
+        <a href="@($"services/details?id={service.ID}")">Details</a>
     </TemplateColumn>
 </QuickGrid>
 

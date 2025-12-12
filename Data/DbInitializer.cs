@@ -9,7 +9,7 @@ namespace FargoSpaCompany.Data
         public static async Task InitializeAsync(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             // Make sure database is created
-            context.Database.EnsureCreated();
+            await context.Database.MigrateAsync();
 
             // Check if we already have users - if so, don't seed again
             if (userManager.Users.Any())
