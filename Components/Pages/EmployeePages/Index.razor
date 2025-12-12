@@ -3,33 +3,47 @@
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using FargoSpaCompany.Models
 @using FargoSpaCompany.Data
+@using Microsoft.AspNetCore.Authorization
 @implements IAsyncDisposable
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 
+@attribute [Authorize(Roles = "Admin")]
+
 <PageTitle>Index</PageTitle>
 
-<h1>Index</h1>
+<h1>Manage Employees</h1>
 
-<p>
-    <a href="employees/create">Create New</a>
-</p>
+<table class="table table-striped table-bordered table-hover text-center">
+    <thead class="table-dark">
+        <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Title</th>
+            <th>Salary</th>
+            <th>Username</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var employee in context.Employees)
+        {
+            <tr>
+                <td class="align-middle">@employee.First_Name</td>
+                <td>@employee.Last_Name</td>
+                <td>@employee.Job_Title</td>
+                <td>@employee.Salary</td>
+                <td>@employee.Username</td>
+                <td>
+                    <a href="@($"employees/edit?id={@employee.ID}")">Edit</a> |
+                    <a href="@($"employees/delete?id={@employee.ID}")">Delete</a> |
+                    <a href="@($"employees/details?id={@employee.ID}")">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
 
-<QuickGrid Class="table" Items="context.Employees">
-    <PropertyColumn Property="employee => employee.Job_Title" />
-    <PropertyColumn Property="employee => employee.Salary" />
-    <PropertyColumn Property="employee => employee.Personal_Bio" />
-    <PropertyColumn Property="employee => employee.Specialty" />
-    <PropertyColumn Property="employee => employee.Username" />
-    <PropertyColumn Property="employee => employee.First_Name" />
-    <PropertyColumn Property="employee => employee.Last_Name" />
-    <PropertyColumn Property="employee => employee.Role" />
-
-    <TemplateColumn Context="employee">
-        <a href="@($"employees/edit?id={employee.ID}")">Edit</a> |
-        <a href="@($"employees/details?id={employee.ID}")">Details</a> |
-        <a href="@($"employees/delete?id={employee.ID}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
+<a href="employees/create" class="btn btn-primary">Create New</a>
 
 @code {
     private ApplicationDbContext context = default!;

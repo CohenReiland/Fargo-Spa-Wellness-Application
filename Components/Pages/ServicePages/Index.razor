@@ -11,13 +11,7 @@
 
 <h1>Services Offered</h1>
 
-<AuthorizeView Roles="Admin">
-    <p>
-        <a href="services/create" class="btn btn-primary">Create New</a>
-    </p>
-</AuthorizeView>
-
-<table class="table table-striped table-hover">
+<table class="table table-striped table-bordered table-hover text-center">
     <thead class="table-dark">
         <tr>
             <th>Name</th>
@@ -32,9 +26,8 @@
             <th>Actions</th>
         </tr>
     </thead>
-
     <tbody>
-        @foreach (var service in services)
+        @foreach (var service in context.Services)
         {
             <tr>
                 <td>@service.Name</td>
@@ -48,10 +41,8 @@
 
                 <td>
                     <AuthorizeView Roles="Admin">
-                        <Authorized>
-                            <a href="@($"services/edit?id={service.ID}")">Edit</a> |
-                            <a href="@($"services/delete?id={service.ID}")">Delete</a> |
-                        </Authorized>
+                        <a href="@($"services/edit?id={service.ID}")">Edit</a> |
+                        <a href="@($"services/delete?id={service.ID}")">Delete</a> |
                     </AuthorizeView>
 
                     <a href="@($"services/details?id={service.ID}")">Details</a>
@@ -61,6 +52,12 @@
     </tbody>
 </table>
 
+<AuthorizeView Roles="Admin">
+    <p>
+        <a href="services/create" class="btn btn-primary">Create New</a>
+    </p>
+</AuthorizeView>
+
 @code {
     private ApplicationDbContext context = default!;
     private List<Service> services = new();
@@ -69,8 +66,6 @@
     protected override async Task OnInitializedAsync()
     {
         context = DbFactory.CreateDbContext();
-
-        services = await context.Services.ToListAsync();
 
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
