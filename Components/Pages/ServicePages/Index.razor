@@ -1,51 +1,76 @@
 ﻿@page "/services"
 @rendermode InteractiveServer
 @using Microsoft.EntityFrameworkCore
-@using Microsoft.AspNetCore.Components.QuickGrid
 @using FargoSpaCompany.Models
 @using FargoSpaCompany.Data
 @using System.Security.Claims
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject AuthenticationStateProvider AuthStateProvider
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Services</PageTitle>
 
-<h1>Index</h1>
+<h1>Services Offered</h1>
 
 <AuthorizeView Roles="Admin">
     <p>
-        <a href="services/create">Create New</a>
+        <a href="services/create" class="btn btn-primary">Create New</a>
     </p>
 </AuthorizeView>
 
-<QuickGrid Class="table" Items="context.Services">
-    <PropertyColumn Property="service => service.Name" />
-    <PropertyColumn Property="service => service.Description" />
-    <PropertyColumn Property="service => service.Duration" />
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Duration</th>
 
-    @if (showCostColumn)
-    {
-        <PropertyColumn Property="service => service.Cost" />
-    }
+            @if (showCostColumn)
+            {
+                <th>Cost</th>
+            }
 
-    <TemplateColumn Context="service">
-        <AuthorizeView Roles="Admin">
-            <Authorized>
-                <a href="@($"services/edit?id={service.ID}")">Edit</a>  |
-                <a href="@($"services/delete?id={service.ID}")">Delete</a> |
-            </Authorized>
-        </AuthorizeView>
-        <a href="@($"services/details?id={service.ID}")">Details</a>
-    </TemplateColumn>
-</QuickGrid>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var service in services)
+        {
+            <tr>
+                <td>@service.Name</td>
+                <td>@service.Description</td>
+                <td>@service.Duration</td>
+
+                @if (showCostColumn)
+                {
+                    <td>@service.Cost</td>
+                }
+
+                <td>
+                    <AuthorizeView Roles="Admin">
+                        <Authorized>
+                            <a href="@($"services/edit?id={service.ID}")">Edit</a> |
+                            <a href="@($"services/delete?id={service.ID}")">Delete</a> |
+                        </Authorized>
+                    </AuthorizeView>
+
+                    <a href="@($"services/details?id={service.ID}")">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
 
 @code {
     private ApplicationDbContext context = default!;
+    private List<Service> services = new();
     private bool showCostColumn;
 
     protected override async Task OnInitializedAsync()
     {
         context = DbFactory.CreateDbContext();
+
+        services = await context.Services.ToListAsync();
 
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
@@ -58,12 +83,9 @@
             if (currentUser != null)
             {
                 showCostColumn = currentUser.Role == "Registered"
-                              || currentUser.Role == "Staff"
-                              || currentUser.Role == "Admin";
+                                 || currentUser.Role == "Staff"
+                                 || currentUser.Role == "Admin";
             }
-            System.Diagnostics.Debug.WriteLine("");
-            System.Diagnostics.Debug.WriteLine($"Current User Role: {currentUser?.Role}, ShowCostColumn: {showCostColumn}");
-            System.Diagnostics.Debug.WriteLine("");
         }
     }
 }
