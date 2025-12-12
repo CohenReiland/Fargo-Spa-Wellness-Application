@@ -1,17 +1,28 @@
 ﻿@inherits LayoutComponentBase
 @layout FargoSpaCompany.Components.Layout.MainLayout
 
-<h1>Manage your account</h1>
+<div class="container mt-4">
+    <h1 class="mb-3 text-center fw-bold">Manage Your Account</h1>
 
-<div>
-    <h2>Change your account settings</h2>
-    <hr />
+    <div class="text-muted text-center mb-4">
+        Update your personal information and security settings.
+    </div>
+
     <div class="row">
-        <div class="col-lg-3">
+        <!-- Left navigation -->
+        <div class="col-lg-3 mb-4">
             <ManageNavMenu />
         </div>
+
+        <!-- Main content -->
         <div class="col-lg-9">
-            @Body
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="fw-semibold mb-3">Account Settings</h4>
+                    <hr />
+                    @Body
+                </div>
+            </div>
         </div>
     </div>
 </div>
