@@ -6,71 +6,92 @@
 
 <PageTitle>Edit</PageTitle>
 
-<h1>Edit</h1>
-
-<h2>Employee</h2>
+<h1>Edit Employee</h1>
 <hr />
+
 @if (Employee is null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>404 Not Found</em></p>
 }
 else
 {
-    <div class="row">
-        <div class="col-md-4">
-            <EditForm method="post" Model="Employee" OnValidSubmit="UpdateEmployee" FormName="edit" Enhance>
-                <DataAnnotationsValidator />
-                <ValidationSummary role="alert"/>
-                <input type="hidden" name="Employee.ID" value="@Employee.ID" />
-                <div class="mb-3">
-                    <label for="job_title" class="form-label">Job_Title:</label>
-                    <InputText id="job_title" @bind-Value="Employee.Job_Title" class="form-control" aria-required="true"/>
-                    <ValidationMessage For="() => Employee.Job_Title" class="text-danger" />
-                </div>
-                <div class="mb-3">
-                    <label for="salary" class="form-label">Salary:</label>
-                    <InputNumber id="salary" @bind-Value="Employee.Salary" class="form-control" />
-                    <ValidationMessage For="() => Employee.Salary" class="text-danger" />
-                </div>
-                <div class="mb-3">
-                    <label for="personal_bio" class="form-label">Personal_Bio:</label>
-                    <InputText id="personal_bio" @bind-Value="Employee.Personal_Bio" class="form-control" />
-                    <ValidationMessage For="() => Employee.Personal_Bio" class="text-danger" />
-                </div>
-                <div class="mb-3">
-                    <label for="specialty" class="form-label">Specialty:</label>
-                    <InputText id="specialty" @bind-Value="Employee.Specialty" class="form-control" />
-                    <ValidationMessage For="() => Employee.Specialty" class="text-danger" />
-                </div>
-                <div class="mb-3">
-                    <label for="username" class="form-label">Username:</label>
-                    <InputText id="username" @bind-Value="Employee.Username" class="form-control" aria-required="true"/>
-                    <ValidationMessage For="() => Employee.Username" class="text-danger" />
-                </div>
-                <div class="mb-3">
-                    <label for="first_name" class="form-label">First_Name:</label>
-                    <InputText id="first_name" @bind-Value="Employee.First_Name" class="form-control" aria-required="true"/>
-                    <ValidationMessage For="() => Employee.First_Name" class="text-danger" />
-                </div>
-                <div class="mb-3">
-                    <label for="last_name" class="form-label">Last_Name:</label>
-                    <InputText id="last_name" @bind-Value="Employee.Last_Name" class="form-control" aria-required="true"/>
-                    <ValidationMessage For="() => Employee.Last_Name" class="text-danger" />
-                </div>
-                <div class="mb-3">
-                    <label for="role" class="form-label">Role:</label>
-                    <InputText id="role" @bind-Value="Employee.Role" class="form-control" aria-required="true"/>
-                    <ValidationMessage For="() => Employee.Role" class="text-danger" />
-                </div>
-                <button type="submit" class="btn btn-primary">Save</button>
-            </EditForm>
-        </div>
-    </div>
-}
+    <EditForm method="post" Model="Employee" OnValidSubmit="UpdateEmployee" FormName="edit" Enhance>
+        <DataAnnotationsValidator />
+        <ValidationSummary />
 
-<div>
-    <a href="/employees">Back to List</a>
-</div>
+        <input type="hidden" name="Employee.ID" value="@Employee.ID" />
+
+        <div class="card text-bg-light" style="width: 12in;">
+            <div class="card-header text-center">Employee Information</div>
+
+            <div class="card-body">
+                @* Row 1 - First Name, Last Name *@
+                <div class="row mb-3">
+                    <div class="col">
+                        <label for="first_name" class="form-label">First Name:</label>
+                        <InputText id="first_name" class="form-control" @bind-Value="Employee.First_Name" aria-required="true" />
+                        <ValidationMessage For="() => Employee.First_Name" class="text-danger" />
+                    </div>
+
+                    <div class="col">
+                        <label for="last_name" class="form-label">Last Name:</label>
+                        <InputText id="last_name" class="form-control" @bind-Value="Employee.Last_Name" aria-required="true" />
+                        <ValidationMessage For="() => Employee.Last_Name" class="text-danger" />
+                    </div>
+                </div>
+
+                @* Row 2 - Job Title, Role *@
+                <div class="row mb-3">
+                    <div class="col">
+                        <label for="job_title" class="form-label">Job Title:</label>
+                        <InputText id="job_title" class="form-control" @bind-Value="Employee.Job_Title" aria-required="true" />
+                        <ValidationMessage For="() => Employee.Job_Title" class="text-danger" />
+                    </div>
+
+                    <div class="col">
+                        <label for="role" class="form-label">Role:</label>
+                        <InputText id="role" class="form-control" @bind-Value="Employee.Role" aria-required="true" />
+                        <ValidationMessage For="() => Employee.Role" class="text-danger" />
+                    </div>
+                </div>
+
+                @* Row 3 - Salary, Specialty *@
+                <div class="row mb-3">
+                    <div class="col">
+                        <label for="salary" class="form-label">Salary:</label>
+                        <InputNumber id="salary" class="form-control" @bind-Value="Employee.Salary" aria-required="true" />
+                        <ValidationMessage For="() => Employee.Salary" class="text-danger" />
+                    </div>
+
+                    <div class="col">
+                        <label for="specialty" class="form-label">Specialty:</label>
+                        <InputText id="specialty" class="form-control" @bind-Value="Employee.Specialty" aria-required="true" />
+                        <ValidationMessage For="() => Employee.Specialty" class="text-danger" />
+                    </div>
+                </div>
+
+                @* Row 4 - Username, Personal Bio *@
+                <div class="row mb-3">
+                    <div class="col">
+                        <label for="username" class="form-label">Username:</label>
+                        <InputText id="username" class="form-control" @bind-Value="Employee.Username" aria-required="true" />
+                        <ValidationMessage For="() => Employee.Username" class="text-danger" />
+                    </div>
+
+                    <div class="col">
+                        <label for="personal_bio" class="form-label">Personal Bio:</label>
+                        <InputText id="personal_bio" class="form-control" @bind-Value="Employee.Personal_Bio" aria-required="true" />
+                        <ValidationMessage For="() => Employee.Personal_Bio" class="text-danger" />
+                    </div>
+                </div>
+
+                <div class="card-footer mt-3">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </div>
+        </div>
+    </EditForm>
+}
 
 @code {
     [SupplyParameterFromQuery]
@@ -82,7 +103,7 @@ else
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        Employee ??= await context.Employees.FirstOrDefaultAsync(m => m.ID == ID);
+        Employee ??= await context.Employees.FirstOrDefaultAsync(e => e.ID == ID);
 
         if (Employee is null)
         {
@@ -90,8 +111,6 @@ else
         }
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task UpdateEmployee()
     {
         using var context = DbFactory.CreateDbContext();

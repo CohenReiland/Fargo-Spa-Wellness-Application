@@ -28,15 +28,15 @@
         @foreach (var employee in context.Employees)
         {
             <tr>
-                <td class="align-middle">@employee.First_Name</td>
+                <td>@employee.First_Name</td>
                 <td>@employee.Last_Name</td>
                 <td>@employee.Job_Title</td>
                 <td>@employee.Salary</td>
                 <td>@employee.Username</td>
                 <td>
-                    <a href="@($"employees/edit?id={@employee.ID}")">Edit</a> |
-                    <a href="@($"employees/delete?id={@employee.ID}")">Delete</a> |
-                    <a href="@($"employees/details?id={@employee.ID}")">Details</a>
+                    <a href="@($"employees/edit?id={employee.ID}")">Edit</a> |
+                    <a href="@($"employees/delete?id={employee.ID}")">Delete</a> |
+                    <a href="@($"employees/details?id={employee.ID}")">Details</a>
                 </td>
             </tr>
         }
