@@ -1,18 +1,20 @@
 ﻿@page "/services/edit"
 @using Microsoft.EntityFrameworkCore
 @using FargoSpaCompany.Models
+@using Microsoft.AspNetCore.Authorization
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 
+@attribute [Authorize(Roles = "Admin")]
+
 <PageTitle>Edit</PageTitle>
 
-<h1>Edit</h1>
+<h1>Edit Service</h1>
 
-<h2>Service</h2>
 <hr />
 @if (Service is null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>404 Not Found</em></p>
 }
 else
 {

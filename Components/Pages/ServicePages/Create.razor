@@ -1,8 +1,11 @@
 ﻿@page "/services/create"
 @using Microsoft.EntityFrameworkCore
 @using FargoSpaCompany.Models
+@using Microsoft.AspNetCore.Authorization
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
+
+@attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Create</PageTitle>
 

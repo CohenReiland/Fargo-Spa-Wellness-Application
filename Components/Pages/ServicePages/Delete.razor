@@ -1,8 +1,11 @@
 ﻿@page "/services/delete"
 @using Microsoft.EntityFrameworkCore
 @using FargoSpaCompany.Models
+@using Microsoft.AspNetCore.Authorization
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
+
+@attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>Delete</PageTitle>
 
@@ -10,7 +13,6 @@
 
 <p>Are you sure you want to delete this?</p>
 <div>
-    <h2>Service</h2>
     <hr />
     @if (service is null)
     {
