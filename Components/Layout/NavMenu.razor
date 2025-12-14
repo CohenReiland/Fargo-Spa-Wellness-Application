@@ -36,10 +36,10 @@
             <!-- Staff pages only -->
             <AuthorizeView Roles="Staff">
                 <NavLink class="nav-link" href="staff/appointments">
-                    My Schedule
+                    My Appointments
                 </NavLink>
-                <NavLink class="nav-link" href="staffschedules">
-                    My Availability
+                <NavLink class="nav-link" href="staff/schedule">
+                    My Schedule
                 </NavLink>
             </AuthorizeView>
 
@@ -47,6 +47,9 @@
             <AuthorizeView Roles="Admin">
                 <NavLink class="nav-link" href="admin/appointments">
                     All Appointments
+                </NavLink>
+                <NavLink class="nav-link" href="admin/schedules">
+                    Staff Schedules
                 </NavLink>
                 <NavLink class="nav-link" href="users">
                     Manage Users
@@ -56,9 +59,6 @@
                 </NavLink>
                 <NavLink class="nav-link" href="services">
                     Manage Services
-                </NavLink>
-                <NavLink class="nav-link" href="staffschedules">
-                    Manage Schedules
                 </NavLink>
             </AuthorizeView>
         </div>
