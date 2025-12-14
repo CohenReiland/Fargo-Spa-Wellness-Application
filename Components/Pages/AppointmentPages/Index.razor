@@ -1,44 +1,132 @@
 ﻿@page "/appointments"
 @using Microsoft.EntityFrameworkCore
-@using Microsoft.AspNetCore.Components.QuickGrid
 @using FargoSpaCompany.Models
 @using FargoSpaCompany.Data
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
 @attribute [Authorize]
 @implements IAsyncDisposable
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
-<PageTitle>Index</PageTitle>
+<PageTitle>My Appointments</PageTitle>
 
-<h1>Index</h1>
+<div class="container mt-4">
+    <h1 class="mb-4">My Appointments</h1>
 
-<p>
-    <a href="appointments/create">Create New</a>
-</p>
+    @if (loading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else if (appointments == null || !appointments.Any())
+    {
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">No appointments yet!</h4>
+            <p>You don't have any appointments scheduled. Would you like to book one?</p>
+            <hr>
+            <a href="/appointments/create" class="btn btn-primary">Schedule an Appointment</a>
+        </div>
+    }
+    else
+    {
+        <div class="mb-3">
+            <a href="/appointments/create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Schedule New Appointment
+            </a>
+        </div>
 
-<QuickGrid Class="table" Items="context.Appointments">
-    <PropertyColumn Property="appointment => appointment.Date" />
-    <PropertyColumn Property="appointment => appointment.Start_Time" />
-    <PropertyColumn Property="appointment => appointment.End_Time" />
-    <PropertyColumn Property="appointment => appointment.Status" />
-    <PropertyColumn Property="appointment => appointment.Notes" />
-    <PropertyColumn Property="appointment => appointment.User_ID" />
-    <PropertyColumn Property="appointment => appointment.Employee_ID" />
-    <PropertyColumn Property="appointment => appointment.Service_ID" />
-
-    <TemplateColumn Context="appointment">
-        <a href="@($"appointments/edit?id={appointment.ID}")">Edit</a> |
-        <a href="@($"appointments/details?id={appointment.ID}")">Details</a> |
-        <a href="@($"appointments/delete?id={appointment.ID}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
+        <div class="row">
+            @foreach (var appointment in appointments)
+            {
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">@appointment.Service?.Name</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong>Date:</strong> @appointment.Date.ToString("MMMM dd, yyyy")<br />
+                                <strong>Time:</strong> @appointment.Start_Time - @appointment.End_Time<br />
+                                <strong>Staff:</strong> @appointment.Employee?.First_Name @appointment.Employee?.Last_Name<br />
+                                <strong>Status:</strong>
+                                <span class="badge bg-@GetStatusColor(appointment.Status)">
+                                    @appointment.Status
+                                </span>
+                            </p>
+                            @if (!string.IsNullOrEmpty(appointment.Notes))
+                            {
+                                <p class="card-text"><strong>Notes:</strong> @appointment.Notes</p>
+                            }
+                        </div>
+                        <div class="card-footer">
+                            <a href="@($"/appointments/details?id={appointment.ID}")" class="btn btn-sm btn-info">
+                                <i class="bi bi-eye"></i> View Details
+                            </a>
+                            @if (appointment.Status == "Scheduled")
+                            {
+                                <a href="@($"/appointments/delete?id={appointment.ID}")" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
 
 @code {
     private ApplicationDbContext context = default!;
+    private List<Appointment>? appointments;
+    private bool loading = true;
+    private string? currentUserId;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         context = DbFactory.CreateDbContext();
+
+        // Get the current logged-in user's ID
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        currentUserId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (currentUserId != null)
+        {
+            // Get the domain user that links to this identity user
+            var domainUser = await context.DomainUsers
+                .FirstOrDefaultAsync(u => u.IdentityUserId == currentUserId);
+
+            if (domainUser != null)
+            {
+                // Load appointments for this user with related data
+                appointments = await context.Appointments
+                    .Include(a => a.Service)
+                    .Include(a => a.Employee)
+                    .Where(a => a.User_ID == domainUser.ID)
+                    .OrderBy(a => a.Date)
+                    .ThenBy(a => a.Start_Time)
+                    .ToListAsync();
+            }
+        }
+
+        loading = false;
+    }
+
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Scheduled" => "success",
+            "Completed" => "secondary",
+            "Cancelled" => "danger",
+            _ => "warning"
+        };
     }
 
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
