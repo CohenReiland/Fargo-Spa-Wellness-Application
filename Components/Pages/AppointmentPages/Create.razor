@@ -7,11 +7,12 @@
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@rendermode InteractiveServer
 @attribute [Authorize]
 
 <PageTitle>Schedule Appointment</PageTitle>
 
-<div class="container mt-4">
+<div class="container-fluid mt-4">
     <h1 class="mb-4">Schedule an Appointment</h1>
 
     @if (loading)
@@ -24,17 +25,21 @@
     }
     else
     {
-        <div class="row">
-            <div class="col-md-8 col-lg-6">
-                <div class="card">
-                    <div class="card-body">
-                        <EditForm method="post" Model="Appointment" OnValidSubmit="AddAppointment" FormName="create" Enhance>
-                            <DataAnnotationsValidator />
-                            <ValidationSummary class="alert alert-danger" role="alert" />
+        <EditForm method="post" Model="Appointment" OnValidSubmit="AddAppointment" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="alert alert-danger" role="alert" />
 
+            <div class="row">
+                <!-- Left side - Service and Staff selection -->
+                <div class="col-lg-5">
+                    <div class="card mb-3">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Select Service & Staff</h5>
+                        </div>
+                        <div class="card-body">
                             <div class="mb-3">
                                 <label for="service" class="form-label">Service:</label>
-                                <InputSelect id="service" @bind-Value="Appointment.Service_ID" class="form-select" aria-required="true">
+                                <InputSelect id="service" @bind-Value="selectedServiceId" @bind-Value:after="OnServiceChanged" class="form-select" aria-required="true">
                                     <option value="0">-- Select a Service --</option>
                                     @foreach (var service in services)
                                     {
@@ -46,9 +51,19 @@
                                 <ValidationMessage For="() => Appointment.Service_ID" class="text-danger" />
                             </div>
 
+                            @if (selectedService != null)
+                            {
+                                <div class="alert alert-info">
+                                    <strong>@selectedService.Name</strong><br />
+                                    <small>@selectedService.Description</small><br />
+                                    <strong>Duration:</strong> @selectedService.Duration minutes<br />
+                                    <strong>Price:</strong> $@selectedService.Cost
+                                </div>
+                            }
+
                             <div class="mb-3">
                                 <label for="employee" class="form-label">Staff Member:</label>
-                                <InputSelect id="employee" @bind-Value="Appointment.Employee_ID" class="form-select" aria-required="true">
+                                <InputSelect id="employee" @bind-Value="selectedEmployeeId" @bind-Value:after="OnEmployeeChanged" class="form-select" aria-required="true">
                                     <option value="0">-- Select Staff --</option>
                                     @foreach (var emp in employees)
                                     {
@@ -60,41 +75,157 @@
                                 <ValidationMessage For="() => Appointment.Employee_ID" class="text-danger" />
                             </div>
 
-                            <div class="mb-3">
-                                <label for="date" class="form-label">Date:</label>
-                                <InputDate id="date" @bind-Value="Appointment.Date" class="form-control" aria-required="true" />
-                                <ValidationMessage For="() => Appointment.Date" class="text-danger" />
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label for="start_time" class="form-label">Start Time (HH:mm):</label>
-                                    <InputText id="start_time" @bind-Value="Appointment.Start_Time" class="form-control" placeholder="09:00" aria-required="true" />
-                                    <ValidationMessage For="() => Appointment.Start_Time" class="text-danger" />
+                            @if (selectedEmployee != null)
+                            {
+                                <div class="alert alert-secondary">
+                                    <strong>@selectedEmployee.First_Name @selectedEmployee.Last_Name</strong><br />
+                                    <small>@selectedEmployee.Personal_Bio</small>
                                 </div>
-
-                                <div class="col-md-6 mb-3">
-                                    <label for="end_time" class="form-label">End Time (HH:mm):</label>
-                                    <InputText id="end_time" @bind-Value="Appointment.End_Time" class="form-control" placeholder="10:00" aria-required="true" />
-                                    <ValidationMessage For="() => Appointment.End_Time" class="text-danger" />
-                                </div>
-                            </div>
+                            }
 
                             <div class="mb-3">
                                 <label for="notes" class="form-label">Notes (Optional):</label>
                                 <InputTextArea id="notes" @bind-Value="Appointment.Notes" class="form-control" rows="3" placeholder="Any special requests or information..." />
                                 <ValidationMessage For="() => Appointment.Notes" class="text-danger" />
                             </div>
+                        </div>
+                    </div>
 
-                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                                <a href="/appointments" class="btn btn-secondary">Cancel</a>
-                                <button type="submit" class="btn btn-primary">Schedule Appointment</button>
+                    @if (Appointment.Date != default && !string.IsNullOrEmpty(Appointment.Start_Time) && !string.IsNullOrEmpty(Appointment.End_Time))
+                    {
+                        <div class="card border-success mb-3">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0">Appointment Summary</h5>
                             </div>
-                        </EditForm>
+                            <div class="card-body">
+                                <p><strong>Service:</strong> @selectedService?.Name</p>
+                                <p><strong>Staff:</strong> @selectedEmployee?.First_Name @selectedEmployee?.Last_Name</p>
+                                <p><strong>Date:</strong> @Appointment.Date.ToString("MMMM dd, yyyy")</p>
+                                <p><strong>Time:</strong> @Appointment.Start_Time - @Appointment.End_Time</p>
+                                <p class="mb-0"><strong>Total:</strong> $@selectedService?.Cost</p>
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Confirm Appointment</button>
+                        </div>
+                    }
+                </div>
+
+                <!-- Right side - Calendar and Time slots -->
+                <div class="col-lg-7">
+                    <div class="card">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">Select Date & Time</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (selectedServiceId == 0 || selectedEmployeeId == 0)
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-info-circle"></i> Please select a service and staff member first to see available times.
+                                </div>
+                            }
+                            else
+                            {
+                                <!-- Calendar -->
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <button type="button" class="btn btn-outline-secondary" @onclick="PreviousMonth">
+                                            <i class="bi bi-chevron-left"></i>
+                                        </button>
+                                        <h5 class="mb-0">@currentMonth.ToString("MMMM yyyy")</h5>
+                                        <button type="button" class="btn btn-outline-secondary" @onclick="NextMonth">
+                                            <i class="bi bi-chevron-right"></i>
+                                        </button>
+                                    </div>
+
+                                    <table class="table table-bordered text-center">
+                                        <thead>
+                                            <tr>
+                                                <th>Sun</th>
+                                                <th>Mon</th>
+                                                <th>Tue</th>
+                                                <th>Wed</th>
+                                                <th>Thu</th>
+                                                <th>Fri</th>
+                                                <th>Sat</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (int week = 0; week < calendarWeeks.Count; week++)
+                                            {
+                                                <tr>
+                                                    @for (int day = 0; day < 7; day++)
+                                                    {
+                                                        var date = calendarWeeks[week][day];
+                                                        var isCurrentMonth = date.Month == currentMonth.Month;
+                                                        var isToday = date.Date == DateTime.Today;
+                                                        var isSelected = date.Date == selectedDate?.Date;
+                                                        var isPast = date.Date < DateTime.Today;
+                                                        var hasAvailability = IsDateAvailable(date);
+
+                                                        <td class="@GetDateCellClass(isCurrentMonth, isToday, isSelected, isPast, hasAvailability)"
+                                                            style="cursor: @(isPast || !isCurrentMonth ? "not-allowed" : "pointer"); padding: 10px;"
+                                                            @onclick="() => SelectDate(date, isPast, isCurrentMonth)">
+                                                            @date.Day
+                                                        </td>
+                                                    }
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Available Time Slots -->
+                                @if (selectedDate.HasValue)
+                                {
+                                    <div>
+                                        <h6 class="mb-3">Available Times for @selectedDate.Value.ToString("MMMM dd, yyyy")</h6>
+
+                                        @if (loadingTimeSlots)
+                                        {
+                                            <div class="text-center">
+                                                <div class="spinner-border spinner-border-sm" role="status">
+                                                    <span class="visually-hidden">Loading...</span>
+                                                </div>
+                                            </div>
+                                        }
+                                        else if (!availableTimeSlots.Any())
+                                        {
+                                            <div class="alert alert-warning">
+                                                No available time slots for this date. Please select another date.
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="row g-2">
+                                                @foreach (var timeSlot in availableTimeSlots)
+                                                {
+                                                    var isSelectedTime = Appointment.Start_Time == timeSlot;
+                                                    <div class="col-6 col-md-4 col-lg-3">
+                                                        <button type="button"
+                                                                class="btn @(isSelectedTime ? "btn-primary" : "btn-outline-primary") w-100"
+                                                                @onclick="() => SelectTimeSlot(timeSlot)">
+                                                            @timeSlot
+                                                        </button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-calendar"></i> Select a date from the calendar above to see available times.
+                                    </div>
+                                }
+                            }
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </EditForm>
     }
 </div>
 
@@ -104,8 +235,21 @@
 
     private List<Service> services = new();
     private List<Employee> employees = new();
+    private List<StaffSchedule> staffSchedules = new();
+    private List<Appointment> existingAppointments = new();
     private bool loading = true;
+    private bool loadingTimeSlots = false;
     private int currentDomainUserId;
+
+    private int selectedServiceId = 0;
+    private int selectedEmployeeId = 0;
+    private Service? selectedService;
+    private Employee? selectedEmployee;
+
+    private DateTime currentMonth = DateTime.Today;
+    private DateTime? selectedDate;
+    private List<List<DateTime>> calendarWeeks = new();
+    private List<string> availableTimeSlots = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -132,10 +276,209 @@
         employees = await context.Employees.ToListAsync();
 
         // Set defaults
-        Appointment.Date = DateTime.Today.AddDays(1);
         Appointment.Status = "Scheduled";
 
+        GenerateCalendar();
+
         loading = false;
+    }
+
+    private void OnServiceChanged()
+    {
+        Appointment.Service_ID = selectedServiceId;
+        selectedService = services.FirstOrDefault(s => s.ID == selectedServiceId);
+
+        // Recalculate end time if start time is already set
+        if (!string.IsNullOrEmpty(Appointment.Start_Time) && selectedService != null)
+        {
+            CalculateEndTime();
+        }
+
+        // Refresh available time slots if date and employee are selected
+        if (selectedDate.HasValue && selectedEmployeeId > 0)
+        {
+            _ = LoadAvailableTimeSlots();
+        }
+    }
+
+    private async Task OnEmployeeChanged()
+    {
+        Appointment.Employee_ID = selectedEmployeeId;
+        selectedEmployee = employees.FirstOrDefault(e => e.ID == selectedEmployeeId);
+
+        // Load staff schedules and existing appointments for this employee
+        if (selectedEmployeeId > 0)
+        {
+            using var context = DbFactory.CreateDbContext();
+            staffSchedules = await context.StaffSchedules
+                .Where(s => s.Employee_ID == selectedEmployeeId)
+                .ToListAsync();
+
+            existingAppointments = await context.Appointments
+                .Where(a => a.Employee_ID == selectedEmployeeId && a.Status == "Scheduled")
+                .ToListAsync();
+
+            // Refresh available time slots if date is selected
+            if (selectedDate.HasValue)
+            {
+                await LoadAvailableTimeSlots();
+            }
+        }
+    }
+
+    private void GenerateCalendar()
+    {
+        calendarWeeks.Clear();
+        var firstDayOfMonth = new DateTime(currentMonth.Year, currentMonth.Month, 1);
+        var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
+
+        // Start from the Sunday before the first day
+        var startDate = firstDayOfMonth.AddDays(-(int)firstDayOfMonth.DayOfWeek);
+
+        // Generate 6 weeks
+        for (int week = 0; week < 6; week++)
+        {
+            var weekDays = new List<DateTime>();
+            for (int day = 0; day < 7; day++)
+            {
+                weekDays.Add(startDate.AddDays(week * 7 + day));
+            }
+            calendarWeeks.Add(weekDays);
+        }
+    }
+
+    private void PreviousMonth()
+    {
+        currentMonth = currentMonth.AddMonths(-1);
+        GenerateCalendar();
+    }
+
+    private void NextMonth()
+    {
+        currentMonth = currentMonth.AddMonths(1);
+        GenerateCalendar();
+    }
+
+    private bool IsDateAvailable(DateTime date)
+    {
+        if (date.Date < DateTime.Today || selectedEmployeeId == 0)
+            return false;
+
+        var dayName = date.DayOfWeek.ToString();
+        return staffSchedules.Any(s => s.Day.Equals(dayName, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private string GetDateCellClass(bool isCurrentMonth, bool isToday, bool isSelected, bool isPast, bool hasAvailability)
+    {
+        var classes = new List<string>();
+
+        if (!isCurrentMonth)
+            classes.Add("text-muted");
+        if (isToday)
+            classes.Add("fw-bold");
+        if (isSelected)
+            classes.Add("table-primary");
+        if (isPast || !isCurrentMonth)
+            classes.Add("bg-light");
+        else if (hasAvailability)
+            classes.Add("table-hover");
+
+        return string.Join(" ", classes);
+    }
+
+    private async Task SelectDate(DateTime date, bool isPast, bool isCurrentMonth)
+    {
+        if (isPast || !isCurrentMonth || selectedEmployeeId == 0)
+            return;
+
+        selectedDate = date;
+        Appointment.Date = date;
+        Appointment.Start_Time = "";
+        Appointment.End_Time = "";
+
+        await LoadAvailableTimeSlots();
+    }
+
+    private async Task LoadAvailableTimeSlots()
+    {
+        loadingTimeSlots = true;
+        availableTimeSlots.Clear();
+
+        if (!selectedDate.HasValue || selectedEmployeeId == 0 || selectedServiceId == 0)
+        {
+            loadingTimeSlots = false;
+            return;
+        }
+
+        // Get the staff schedule for this day
+        var dayName = selectedDate.Value.DayOfWeek.ToString();
+        var schedule = staffSchedules.FirstOrDefault(s => s.Day.Equals(dayName, StringComparison.OrdinalIgnoreCase));
+
+        if (schedule == null)
+        {
+            loadingTimeSlots = false;
+            return;
+        }
+
+        // Parse start and end times
+        var startTime = TimeSpan.Parse(schedule.Start_Time);
+        var endTime = TimeSpan.Parse(schedule.End_Time);
+        var serviceDuration = selectedService?.Duration ?? 60;
+
+        // Get existing appointments for this day
+        var dayAppointments = existingAppointments
+            .Where(a => a.Date.Date == selectedDate.Value.Date)
+            .ToList();
+
+        // Generate 15-minute time slots
+        var currentTime = startTime;
+        while (currentTime.Add(TimeSpan.FromMinutes(serviceDuration)) <= endTime)
+        {
+            var timeSlotEnd = currentTime.Add(TimeSpan.FromMinutes(serviceDuration));
+            var timeSlot = currentTime.ToString(@"hh\:mm");
+
+            // Check if this time slot conflicts with any existing appointment
+            bool isAvailable = true;
+            foreach (var appt in dayAppointments)
+            {
+                var apptStart = TimeSpan.Parse(appt.Start_Time);
+                var apptEnd = TimeSpan.Parse(appt.End_Time);
+
+                // Check for overlap
+                if ((currentTime >= apptStart && currentTime < apptEnd) ||
+                    (timeSlotEnd > apptStart && timeSlotEnd <= apptEnd) ||
+                    (currentTime <= apptStart && timeSlotEnd >= apptEnd))
+                {
+                    isAvailable = false;
+                    break;
+                }
+            }
+
+            if (isAvailable)
+            {
+                availableTimeSlots.Add(timeSlot);
+            }
+
+            currentTime = currentTime.Add(TimeSpan.FromMinutes(15));
+        }
+
+        loadingTimeSlots = false;
+    }
+
+    private void SelectTimeSlot(string timeSlot)
+    {
+        Appointment.Start_Time = timeSlot;
+        CalculateEndTime();
+    }
+
+    private void CalculateEndTime()
+    {
+        if (!string.IsNullOrEmpty(Appointment.Start_Time) && selectedService != null)
+        {
+            var startTime = TimeSpan.Parse(Appointment.Start_Time);
+            var endTime = startTime.Add(TimeSpan.FromMinutes(selectedService.Duration));
+            Appointment.End_Time = endTime.ToString(@"hh\:mm");
+        }
     }
 
     private async Task AddAppointment()
