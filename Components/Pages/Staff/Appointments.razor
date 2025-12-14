@@ -1,0 +1,210 @@
+﻿@page "/staff/appointments"
+@using Microsoft.EntityFrameworkCore
+@using FargoSpaCompany.Models
+@using FargoSpaCompany.Data
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@attribute [Authorize]
+@implements IAsyncDisposable
+@rendermode InteractiveServer
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>My Schedule</PageTitle>
+
+<div class="container mt-4">
+    <h1 class="mb-4">My Appointment Schedule</h1>
+
+    @if (loading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else if (appointments == null || !appointments.Any())
+    {
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">No appointments scheduled</h4>
+            <p>You don't have any appointments on your schedule yet.</p>
+        </div>
+    }
+    else
+    {
+        <!-- Filter buttons -->
+        <div class="mb-3">
+            <div class="btn-group" role="group">
+                <button type="button" class="btn @(filterStatus == "All" ? "btn-primary" : "btn-outline-primary")" @onclick='() => FilterByStatus("All")'>
+                    All (@appointments.Count)
+                </button>
+                <button type="button" class="btn @(filterStatus == "Scheduled" ? "btn-success" : "btn-outline-success")" @onclick='() => FilterByStatus("Scheduled")'>
+                    Scheduled (@appointments.Count(a => a.Status == "Scheduled"))
+                </button>
+                <button type="button" class="btn @(filterStatus == "Completed" ? "btn-secondary" : "btn-outline-secondary")" @onclick='() => FilterByStatus("Completed")'>
+                    Completed (@appointments.Count(a => a.Status == "Completed"))
+                </button>
+            </div>
+        </div>
+
+        <!-- Group appointments by date -->
+        @foreach (var dateGroup in GetFilteredAppointments().GroupBy(a => a.Date.Date).OrderBy(g => g.Key))
+        {
+            <div class="mb-4">
+                <h4 class="text-primary">
+                    @dateGroup.Key.ToString("dddd, MMMM dd, yyyy")
+                    @if (dateGroup.Key == DateTime.Today)
+                    {
+                        <span class="badge bg-warning text-dark">Today</span>
+                    }
+                    else if (dateGroup.Key == DateTime.Today.AddDays(1))
+                    {
+                        <span class="badge bg-info">Tomorrow</span>
+                    }
+                </h4>
+
+                <div class="row">
+                    @foreach (var appointment in dateGroup.OrderBy(a => a.Start_Time))
+                    {
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-header bg-@GetStatusColor(appointment.Status) text-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="card-title mb-0">@appointment.Start_Time - @appointment.End_Time</h5>
+                                        <span class="badge bg-light text-dark">@appointment.Status</span>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-2 text-primary">@appointment.Service?.Name</h6>
+
+                                    <p class="card-text mb-1">
+                                        <strong>Client:</strong> @appointment.User?.First_Name @appointment.User?.Last_Name
+                                    </p>
+
+                                    <p class="card-text mb-1">
+                                        <strong>Duration:</strong> @appointment.Service?.Duration minutes
+                                    </p>
+
+                                    <p class="card-text mb-1">
+                                        <strong>Cost:</strong> $@appointment.Service?.Cost
+                                    </p>
+
+                                    @if (!string.IsNullOrEmpty(appointment.Notes))
+                                    {
+                                        <hr />
+                                        <p class="card-text">
+                                            <strong>Notes:</strong><br />
+                                            <small class="text-muted">@appointment.Notes</small>
+                                        </p>
+                                    }
+                                </div>
+                                <div class="card-footer">
+                                    @if (appointment.Status == "Scheduled")
+                                    {
+                                        <button class="btn btn-sm btn-success" @onclick="() => MarkAsCompleted(appointment.ID)">
+                                            <i class="bi bi-check-circle"></i> Mark as Completed
+                                        </button>
+                                    }
+                                    else if (appointment.Status == "Completed")
+                                    {
+                                        <span class="text-success">
+                                            <i class="bi bi-check-circle-fill"></i> Completed
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private ApplicationDbContext context = default!;
+    private List<Appointment>? appointments;
+    private bool loading = true;
+    private string filterStatus = "All";
+    private int currentStaffId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        context = DbFactory.CreateDbContext();
+
+        // Get the current logged-in staff member's ID
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var identityUserId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (identityUserId != null)
+        {
+            var employee = await context.Employees
+                .FirstOrDefaultAsync(e => e.IdentityUserId == identityUserId);
+
+            if (employee != null)
+            {
+                currentStaffId = employee.ID;
+
+                // Load appointments for this staff member
+                appointments = await context.Appointments
+                    .Include(a => a.Service)
+                    .Include(a => a.User)
+                    .Where(a => a.Employee_ID == currentStaffId)
+                    .OrderBy(a => a.Date)
+                    .ThenBy(a => a.Start_Time)
+                    .ToListAsync();
+            }
+        }
+
+        loading = false;
+    }
+
+    private IEnumerable<Appointment> GetFilteredAppointments()
+    {
+        if (appointments == null) return Enumerable.Empty<Appointment>();
+
+        if (filterStatus == "All")
+            return appointments;
+
+        return appointments.Where(a => a.Status == filterStatus);
+    }
+
+    private void FilterByStatus(string status)
+    {
+        filterStatus = status;
+    }
+
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Scheduled" => "success",
+            "Completed" => "secondary",
+            "Cancelled" => "danger",
+            _ => "warning"
+        };
+    }
+
+    private async Task MarkAsCompleted(int appointmentId)
+    {
+        var appointment = await context.Appointments.FindAsync(appointmentId);
+        if (appointment != null)
+        {
+            appointment.Status = "Completed";
+            await context.SaveChangesAsync();
+
+            // Refresh the list
+            appointments = await context.Appointments
+                .Include(a => a.Service)
+                .Include(a => a.User)
+                .Where(a => a.Employee_ID == currentStaffId)
+                .OrderBy(a => a.Date)
+                .ThenBy(a => a.Start_Time)
+                .ToListAsync();
+        }
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

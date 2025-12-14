@@ -26,22 +26,28 @@
                 </Authorized>
             </AuthorizeView>
 
-            <!-- Registered User and Staff pages (NOT Admin) -->
-            <AuthorizeView Roles="Registered,Staff">
+            <!-- Registered User pages only -->
+            <AuthorizeView Roles="Registered">
                 <NavLink class="nav-link" href="appointments">
                     My Appointments
                 </NavLink>
             </AuthorizeView>
 
-            <!-- Staff pages only (NOT Admin) -->
+            <!-- Staff pages only -->
             <AuthorizeView Roles="Staff">
-                <NavLink class="nav-link" href="staffschedules">
+                <NavLink class="nav-link" href="staff/appointments">
                     My Schedule
+                </NavLink>
+                <NavLink class="nav-link" href="staffschedules">
+                    My Availability
                 </NavLink>
             </AuthorizeView>
 
             <!-- Admin Management Section - All links visible -->
             <AuthorizeView Roles="Admin">
+                <NavLink class="nav-link" href="admin/appointments">
+                    All Appointments
+                </NavLink>
                 <NavLink class="nav-link" href="users">
                     Manage Users
                 </NavLink>
@@ -50,9 +56,6 @@
                 </NavLink>
                 <NavLink class="nav-link" href="services">
                     Manage Services
-                </NavLink>
-                <NavLink class="nav-link" href="appointments">
-                    Manage Appointments
                 </NavLink>
                 <NavLink class="nav-link" href="staffschedules">
                     Manage Schedules

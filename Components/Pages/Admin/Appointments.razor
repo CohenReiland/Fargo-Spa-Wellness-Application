@@ -1,0 +1,408 @@
+﻿@page "/admin/appointments"
+@using Microsoft.EntityFrameworkCore
+@using FargoSpaCompany.Models
+@using FargoSpaCompany.Data
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@implements IAsyncDisposable
+@rendermode InteractiveServer
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+
+<PageTitle>All Appointments</PageTitle>
+
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">All Appointments</h1>
+
+    @if (loading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Stats cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Appointments</h5>
+                        <h2 class="mb-0">@appointments.Count</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Scheduled</h5>
+                        <h2 class="mb-0">@appointments.Count(a => a.Status == "Scheduled")</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-secondary">
+                    <div class="card-body">
+                        <h5 class="card-title">Completed</h5>
+                        <h2 class="mb-0">@appointments.Count(a => a.Status == "Completed")</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Revenue</h5>
+                        <h2 class="mb-0">$@appointments.Sum(a => a.Service?.Cost ?? 0).ToString("N2")</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="form-label">Filter by Status:</label>
+                        <select class="form-select" @onchange="OnStatusFilterChanged">
+                            <option value="All">All Statuses</option>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Filter by Staff:</label>
+                        <select class="form-select" @onchange="OnStaffFilterChanged">
+                            <option value="0">All Staff</option>
+                            @foreach (var emp in employees)
+                            {
+                                <option value="@emp.ID">@emp.First_Name @emp.Last_Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Filter by Date:</label>
+                        <input type="date" class="form-control" @onchange="OnDateFilterChanged" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Search Client:</label>
+                        <input type="text" class="form-control" placeholder="Search by name..." @oninput="OnSearchChanged" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments table -->
+        @if (!GetFilteredAppointments().Any())
+        {
+            <div class="alert alert-info">
+                No appointments found matching your filters.
+            </div>
+        }
+        else
+        {
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Client</th>
+                                    <th>Service</th>
+                                    <th>Staff Member</th>
+                                    <th>Duration</th>
+                                    <th>Cost</th>
+                                    <th>Status</th>
+                                    <th>Notes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var appointment in GetFilteredAppointments())
+                                {
+                                    <tr>
+                                        <td>@appointment.Date.ToString("MM/dd/yyyy")</td>
+                                        <td>@appointment.Start_Time - @appointment.End_Time</td>
+                                        <td>
+                                            <strong>@appointment.User?.First_Name @appointment.User?.Last_Name</strong>
+                                            @if (!string.IsNullOrEmpty(appointment.User?.Username))
+                                            {
+                                                <br />
+                                
+                                                <small class="text-muted">@appointment.User?.Username</small>
+                                            }
+                                        </td>
+                                        <td>@appointment.Service?.Name</td>
+                                        <td>
+                                            @appointment.Employee?.First_Name @appointment.Employee?.Last_Name
+                                            @if (!string.IsNullOrEmpty(appointment.Employee?.Specialty))
+                                            {
+                                                <br />
+                                
+                                                <small class="text-muted">@appointment.Employee?.Specialty</small>
+                                            }
+                                        </td>
+                                        <td>@appointment.Service?.Duration min</td>
+                                        <td>$@appointment.Service?.Cost</td>
+                                        <td>
+                                            <span class="badge bg-@GetStatusColor(appointment.Status)">
+                                                @appointment.Status
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(appointment.Notes))
+                                            {
+                                                <small>@(appointment.Notes.Length > 30 ? appointment.Notes.Substring(0, 30) + "..." : appointment.Notes)</small>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="d-flex gap-2">
+                                                <button class="btn btn-sm btn-primary" @onclick="() => ViewDetails(appointment.ID)">
+                                                    <i class="bi bi-eye"></i> Details
+                                                </button>
+                                                @if (appointment.Status != "Cancelled" && appointment.Status != "Completed")
+                                                {
+                                                    <button class="btn btn-sm btn-danger" @onclick="() => CancelAppointment(appointment.ID)">
+                                                        <i class="bi bi-x-circle"></i> Cancel
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- Modal for appointment details -->
+@if (selectedAppointment != null)
+{
+    <div class="modal show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Appointment Details</h5>
+                    <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Appointment Information</h6>
+                            <dl class="row">
+                                <dt class="col-sm-4">Date:</dt>
+                                <dd class="col-sm-8">@selectedAppointment.Date.ToString("MMMM dd, yyyy")</dd>
+
+                                <dt class="col-sm-4">Time:</dt>
+                                <dd class="col-sm-8">@selectedAppointment.Start_Time - @selectedAppointment.End_Time</dd>
+
+                                <dt class="col-sm-4">Status:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-@GetStatusColor(selectedAppointment.Status)">
+                                        @selectedAppointment.Status
+                                    </span>
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Service Information</h6>
+                            <dl class="row">
+                                <dt class="col-sm-4">Service:</dt>
+                                <dd class="col-sm-8">@selectedAppointment.Service?.Name</dd>
+
+                                <dt class="col-sm-4">Duration:</dt>
+                                <dd class="col-sm-8">@selectedAppointment.Service?.Duration minutes</dd>
+
+                                <dt class="col-sm-4">Cost:</dt>
+                                <dd class="col-sm-8">$@selectedAppointment.Service?.Cost</dd>
+                            </dl>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Client Information</h6>
+                            <p>
+                                <strong>Name:</strong> @selectedAppointment.User?.First_Name @selectedAppointment.User?.Last_Name<br />
+                                <strong>Email:</strong> @selectedAppointment.User?.Username
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Staff Information</h6>
+                            <p>
+                                <strong>Name:</strong> @selectedAppointment.Employee?.First_Name @selectedAppointment.Employee?.Last_Name<br />
+                                <strong>Title:</strong> @selectedAppointment.Employee?.Job_Title<br />
+                                <strong>Specialty:</strong> @selectedAppointment.Employee?.Specialty
+                            </p>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(selectedAppointment.Notes))
+                    {
+                        <hr />
+                        <h6 class="text-primary">Notes</h6>
+                        <p>@selectedAppointment.Notes</p>
+                    }
+                    @if (!string.IsNullOrEmpty(selectedAppointment.Service?.Description))
+                    {
+                        <hr />
+                        <h6 class="text-primary">Service Description</h6>
+                        <p>@selectedAppointment.Service?.Description</p>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseModal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private ApplicationDbContext context = default!;
+    private List<Appointment> appointments = new();
+    private List<Employee> employees = new();
+    private bool loading = true;
+
+    private string statusFilter = "All";
+    private int staffFilter = 0;
+    private DateTime? dateFilter = null;
+    private string searchQuery = "";
+
+    private Appointment? selectedAppointment = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        context = DbFactory.CreateDbContext();
+
+        // Load all appointments with related data
+        appointments = await context.Appointments
+            .Include(a => a.Service)
+            .Include(a => a.User)
+            .Include(a => a.Employee)
+            .OrderByDescending(a => a.Date)
+            .ThenBy(a => a.Start_Time)
+            .ToListAsync();
+
+        // Load all employees for filter
+        employees = await context.Employees.ToListAsync();
+
+        loading = false;
+    }
+
+    private IEnumerable<Appointment> GetFilteredAppointments()
+    {
+        var filtered = appointments.AsEnumerable();
+
+        // Status filter
+        if (statusFilter != "All")
+        {
+            filtered = filtered.Where(a => a.Status == statusFilter);
+        }
+
+        // Staff filter
+        if (staffFilter > 0)
+        {
+            filtered = filtered.Where(a => a.Employee_ID == staffFilter);
+        }
+
+        // Date filter
+        if (dateFilter.HasValue)
+        {
+            filtered = filtered.Where(a => a.Date.Date == dateFilter.Value.Date);
+        }
+
+        // Search filter
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            filtered = filtered.Where(a =>
+                (a.User?.First_Name?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (a.User?.Last_Name?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (a.User?.Username?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false)
+            );
+        }
+
+        return filtered;
+    }
+
+    private void OnStatusFilterChanged(ChangeEventArgs e)
+    {
+        statusFilter = e.Value?.ToString() ?? "All";
+    }
+
+    private void OnStaffFilterChanged(ChangeEventArgs e)
+    {
+        staffFilter = int.Parse(e.Value?.ToString() ?? "0");
+    }
+
+    private void OnDateFilterChanged(ChangeEventArgs e)
+    {
+        var dateString = e.Value?.ToString();
+        if (!string.IsNullOrEmpty(dateString) && DateTime.TryParse(dateString, out var date))
+        {
+            dateFilter = date;
+        }
+        else
+        {
+            dateFilter = null;
+        }
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? "";
+    }
+
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Scheduled" => "success",
+            "Completed" => "secondary",
+            "Cancelled" => "danger",
+            _ => "warning"
+        };
+    }
+
+    private async Task ViewDetails(int appointmentId)
+    {
+        selectedAppointment = await context.Appointments
+            .Include(a => a.Service)
+            .Include(a => a.User)
+            .Include(a => a.Employee)
+            .FirstOrDefaultAsync(a => a.ID == appointmentId);
+    }
+
+    private void CloseModal()
+    {
+        selectedAppointment = null;
+    }
+
+    private async Task CancelAppointment(int appointmentId)
+    {
+        var appointment = await context.Appointments.FindAsync(appointmentId);
+        if (appointment != null && appointment.Status != "Completed")
+        {
+            appointment.Status = "Cancelled";
+            await context.SaveChangesAsync();
+
+            // Refresh the list
+            appointments = await context.Appointments
+                .Include(a => a.Service)
+                .Include(a => a.User)
+                .Include(a => a.Employee)
+                .OrderByDescending(a => a.Date)
+                .ThenBy(a => a.Start_Time)
+                .ToListAsync();
+        }
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
