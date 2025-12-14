@@ -3,6 +3,8 @@
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using FargoSpaCompany.Models
 @using FargoSpaCompany.Data
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
 @implements IAsyncDisposable
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 
