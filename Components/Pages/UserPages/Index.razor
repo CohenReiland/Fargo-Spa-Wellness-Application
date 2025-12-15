@@ -1,38 +1,192 @@
 ﻿@page "/users"
 @using Microsoft.EntityFrameworkCore
-@using Microsoft.AspNetCore.Components.QuickGrid
 @using FargoSpaCompany.Models
 @using FargoSpaCompany.Data
+@using Microsoft.AspNetCore.Authorization
+@rendermode InteractiveServer
+@attribute [Authorize]
 @implements IAsyncDisposable
-@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Users</PageTitle>
 
-<h1>Index</h1>
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">Users</h1>
 
-<p>
-    <a href="users/create">Create New</a>
-</p>
+    @if (loading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Stats cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Users</h5>
+                        <h2 class="mb-0">@users.Count</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Admins</h5>
+                        <h2 class="mb-0">@users.Count(u => u.Role == "Admin")</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">Staff</h5>
+                        <h2 class="mb-0">@users.Count(u => u.Role == "Staff")</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-secondary">
+                    <div class="card-body">
+                        <h5 class="card-title">Clients</h5>
+                        <h2 class="mb-0">@users.Count(u => u.Role == "Registered")</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-<QuickGrid Class="table" Items="context.DomainUsers">
-    <PropertyColumn Property="user => user.Username" />
-    <PropertyColumn Property="user => user.First_Name" />
-    <PropertyColumn Property="user => user.Last_Name" />
-    <PropertyColumn Property="user => user.Role" />
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label">Filter by Role:</label>
+                        <select class="form-select" @onchange="OnRoleFilterChanged">
+                            <option value="All">All Roles</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Staff">Staff</option>
+                            <option value="Client">Client</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Search by Name:</label>
+                        <input type="text" class="form-control" placeholder="Search by first or last name..." @oninput="OnSearchChanged" />
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <a class="btn btn-primary w-100" href="users/create">Create New User</a>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-    <TemplateColumn Context="user">
-        <a href="@($"users/edit?id={user.ID}")">Edit</a> |
-        <a href="@($"users/details?id={user.ID}")">Details</a> |
-        <a href="@($"users/delete?id={user.ID}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
+        <!-- Users table -->
+        @if (!GetFilteredUsers().Any())
+        {
+            <div class="alert alert-info">
+                No users found matching your filters.
+            </div>
+        }
+        else
+        {
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Username</th>
+                                    <th>First Name</th>
+                                    <th>Last Name</th>
+                                    <th>Role</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var user in GetFilteredUsers())
+                                {
+                                    <tr>
+                                        <td>@user.Username</td>
+                                        <td>@user.First_Name</td>
+                                        <td>@user.Last_Name</td>
+                                        <td>@(user.Role == "Registered" ? "Client" : user.Role)</td>
+                                        <td>
+                                            <div class="d-flex gap-2">
+                                                <a class="btn btn-sm btn-primary" href="@($"users/details?id={user.ID}")">Details</a>
+                                                <a class="btn btn-sm btn-warning" href="@($"users/edit?id={user.ID}")">Edit</a>
+                                                <button class="btn btn-sm btn-danger" @onclick="() => DeleteUser(user.ID)">Delete</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
 
 @code {
     private ApplicationDbContext context = default!;
+    private List<User> users = new();
+    private bool loading = true;
 
-    protected override void OnInitialized()
+    private string roleFilter = "All";
+    private string searchQuery = "";
+
+    protected override async Task OnInitializedAsync()
     {
         context = DbFactory.CreateDbContext();
+        users = await context.DomainUsers.ToListAsync();
+        loading = false;
+    }
+
+    private IEnumerable<User> GetFilteredUsers()
+    {
+        var filtered = users.AsEnumerable();
+
+        roleFilter = roleFilter == "Client" ? "Registered" : roleFilter;
+
+        if (roleFilter != "All")
+        {
+            filtered = filtered.Where(u => u.Role == roleFilter);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            filtered = filtered.Where(u =>
+                (u.First_Name?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (u.Last_Name?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false)
+            );
+        }
+
+        return filtered;
+    }
+
+    private void OnRoleFilterChanged(ChangeEventArgs e)
+    {
+        roleFilter = e.Value?.ToString() ?? "All";
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? "";
+    }
+
+    private async Task DeleteUser(int userId)
+    {
+        var user = await context.DomainUsers.FindAsync(userId);
+        if (user != null)
+        {
+            context.DomainUsers.Remove(user);
+            await context.SaveChangesAsync();
+            users = await context.DomainUsers.ToListAsync();
+        }
     }
 
     public async ValueTask DisposeAsync() => await context.DisposeAsync();

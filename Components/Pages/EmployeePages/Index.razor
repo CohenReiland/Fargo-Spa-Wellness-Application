@@ -1,56 +1,198 @@
 ﻿@page "/employees"
 @using Microsoft.EntityFrameworkCore
-@using Microsoft.AspNetCore.Components.QuickGrid
 @using FargoSpaCompany.Models
 @using FargoSpaCompany.Data
 @using Microsoft.AspNetCore.Authorization
-@implements IAsyncDisposable
-@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
-
 @attribute [Authorize(Roles = "Admin")]
+@rendermode InteractiveServer
+@implements IAsyncDisposable
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Manage Employees</PageTitle>
 
-<h1>Manage Employees</h1>
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">Manage Employees</h1>
 
-<table class="table table-striped table-bordered table-hover text-center">
-    <thead class="table-dark">
-        <tr>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>Title</th>
-            <th>Salary</th>
-            <th>Username</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var employee in context.Employees)
+    @if (loading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Stats cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Employees</h5>
+                        <h2 class="mb-0">@employees.Count</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Managers</h5>
+                        <h2 class="mb-0">@employees.Count(e => e.Job_Title == "Manager")</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">Therapists</h5>
+                        <h2 class="mb-0">@employees.Count(e => e.Job_Title == "Therapist")</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-secondary">
+                    <div class="card-body">
+                        <h5 class="card-title">Other Staff</h5>
+                        <h2 class="mb-0">@employees.Count(e => e.Job_Title != "Manager" && e.Job_Title != "Therapist")</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label">Filter by Job Title:</label>
+                        <select class="form-select" @onchange="OnJobTitleFilterChanged">
+                            <option value="All">All Titles</option>
+                            @foreach (var title in jobTitles)
+                            {
+                                <option value="@title">@title</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Search by Name:</label>
+                        <input type="text" class="form-control" placeholder="First or last name..." @oninput="OnSearchChanged" />
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <a class="btn btn-primary w-100" href="employees/create">Create New Employee</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employees table -->
+        @if (!GetFilteredEmployees().Any())
         {
-            <tr>
-                <td>@employee.First_Name</td>
-                <td>@employee.Last_Name</td>
-                <td>@employee.Job_Title</td>
-                <td>@employee.Salary</td>
-                <td>@employee.Username</td>
-                <td>
-                    <a href="@($"employees/edit?id={employee.ID}")">Edit</a> |
-                    <a href="@($"employees/delete?id={employee.ID}")">Delete</a> |
-                    <a href="@($"employees/details?id={employee.ID}")">Details</a>
-                </td>
-            </tr>
+            <div class="alert alert-info">
+                No employees found matching your filters.
+            </div>
         }
-    </tbody>
-</table>
-
-<a href="employees/create" class="btn btn-primary">Create New</a>
+        else
+        {
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover text-center">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>First Name</th>
+                                    <th>Last Name</th>
+                                    <th>Title</th>
+                                    <th>Salary</th>
+                                    <th>Username</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var employee in GetFilteredEmployees())
+                                {
+                                    <tr>
+                                        <td>@employee.First_Name</td>
+                                        <td>@employee.Last_Name</td>
+                                        <td>@employee.Job_Title</td>
+                                        <td>@employee.Salary.ToString("C")</td>
+                                        <td>@employee.Username</td>
+                                        <td>
+                                            <div class="d-flex gap-2 justify-content-center">
+                                                <a class="btn btn-sm btn-primary" href="@($"employees/details?id={employee.ID}")">Details</a>
+                                                <a class="btn btn-sm btn-warning" href="@($"employees/edit?id={employee.ID}")">Edit</a>
+                                                <button class="btn btn-sm btn-danger" @onclick="() => DeleteEmployee(employee.ID)">Delete</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
 
 @code {
     private ApplicationDbContext context = default!;
+    private List<Employee> employees = new();
+    private List<string> jobTitles = new();
+    private bool loading = true;
 
-    protected override void OnInitialized()
+    private string jobTitleFilter = "All";
+    private string searchQuery = "";
+
+    protected override async Task OnInitializedAsync()
     {
         context = DbFactory.CreateDbContext();
+        employees = await context.Employees.ToListAsync();
+
+        // Dynamically get all distinct job titles for the dropdown
+        jobTitles = employees.Select(e => e.Job_Title).Distinct().ToList();
+
+        loading = false;
+    }
+
+    private IEnumerable<Employee> GetFilteredEmployees()
+    {
+        var filtered = employees.AsEnumerable();
+
+        if (jobTitleFilter != "All")
+        {
+            filtered = filtered.Where(e => e.Job_Title == jobTitleFilter);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            filtered = filtered.Where(e =>
+                (e.First_Name?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.Last_Name?.Contains(searchQuery, StringComparison.OrdinalIgnoreCase) ?? false)
+            );
+        }
+
+        return filtered;
+    }
+
+    private void OnJobTitleFilterChanged(ChangeEventArgs e)
+    {
+        jobTitleFilter = e.Value?.ToString() ?? "All";
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? "";
+    }
+
+    private async Task DeleteEmployee(int employeeId)
+    {
+        var employee = await context.Employees.FindAsync(employeeId);
+        if (employee != null)
+        {
+            context.Employees.Remove(employee);
+            await context.SaveChangesAsync();
+            employees = await context.Employees.ToListAsync();
+        }
     }
 
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
