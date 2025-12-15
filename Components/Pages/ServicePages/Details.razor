@@ -65,16 +65,18 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="card bg-light border-0 h-100">
-                                    <div class="card-body">
-                                        <h5 class="text-muted text-uppercase small mb-2">Cost</h5>
-                                        <p class="fs-3 fw-bold text-success mb-0">
-                                            $@service.Cost.ToString("F2")
-                                        </p>
+                            <AuthorizeView Roles="Staff,Admin,Registered">
+                                <div class="col-md-6">
+                                    <div class="card bg-light border-0 h-100">
+                                        <div class="card-body">
+                                            <h5 class="text-muted text-uppercase small mb-2">Cost</h5>
+                                            <p class="fs-3 fw-bold text-success mb-0">
+                                                $@service.Cost.ToString("F2")
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            </AuthorizeView>
                         </div>
                     </div>
 
