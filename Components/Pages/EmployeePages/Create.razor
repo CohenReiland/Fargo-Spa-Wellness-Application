@@ -4,64 +4,174 @@
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Create Employee</PageTitle>
 
-<h1>Create</h1>
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            <!-- Header Card -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/employees" class="text-decoration-none">Employees</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Create New Employee</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
 
-<h2>Employee</h2>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <EditForm method="post" Model="Employee" OnValidSubmit="AddEmployee" FormName="create" Enhance>
-            <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" role="alert"/>
-            <div class="mb-3">
-                <label for="job_title" class="form-label">Job_Title:</label> 
-                <InputText id="job_title" @bind-Value="Employee.Job_Title" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Employee.Job_Title" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="salary" class="form-label">Salary:</label> 
-                <InputNumber id="salary" @bind-Value="Employee.Salary" class="form-control" /> 
-                <ValidationMessage For="() => Employee.Salary" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="personal_bio" class="form-label">Personal_Bio:</label> 
-                <InputText id="personal_bio" @bind-Value="Employee.Personal_Bio" class="form-control" /> 
-                <ValidationMessage For="() => Employee.Personal_Bio" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="specialty" class="form-label">Specialty:</label> 
-                <InputText id="specialty" @bind-Value="Employee.Specialty" class="form-control" /> 
-                <ValidationMessage For="() => Employee.Specialty" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="username" class="form-label">Username:</label> 
-                <InputText id="username" @bind-Value="Employee.Username" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Employee.Username" class="text-danger" /> 
-            </div>                
-            <div class="mb-3">
-                <label for="first_name" class="form-label">First_Name:</label> 
-                <InputText id="first_name" @bind-Value="Employee.First_Name" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Employee.First_Name" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="last_name" class="form-label">Last_Name:</label> 
-                <InputText id="last_name" @bind-Value="Employee.Last_Name" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Employee.Last_Name" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="role" class="form-label">Role:</label> 
-                <InputText id="role" @bind-Value="Employee.Role" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Employee.Role" class="text-danger" /> 
-            </div>        
-            <button type="submit" class="btn btn-primary">Create</button>
-        </EditForm>
+            <!-- Main Form Card -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h4 class="mb-0">Create New Employee</h4>
+                </div>
+                <div class="card-body p-4">
+                    <EditForm method="post" Model="Employee" OnValidSubmit="AddEmployee" FormName="create" Enhance>
+                        <DataAnnotationsValidator />
+
+                        <!-- Validation Summary -->
+                        <div class="alert alert-danger d-none" role="alert" id="validationAlert">
+                            <ValidationSummary />
+                        </div>
+
+                        <!-- Personal Information Section -->
+                        <div class="mb-4">
+                            <h5 class="text-muted text-uppercase small mb-3 pb-2 border-bottom">Personal Information</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <label for="first_name" class="form-label fw-semibold">
+                                        First Name
+                                    </label>
+                                    <InputText id="first_name"
+                                               @bind-Value="Employee.First_Name"
+                                               class="form-control form-control-lg"
+                                               placeholder="Enter first name"
+                                               aria-required="true" />
+                                    <ValidationMessage For="() => Employee.First_Name" class="text-danger small mt-1" />
+                                </div>
+
+                                <div class="col-md-6 mb-4">
+                                    <label for="last_name" class="form-label fw-semibold">
+                                        Last Name
+                                    </label>
+                                    <InputText id="last_name"
+                                               @bind-Value="Employee.Last_Name"
+                                               class="form-control form-control-lg"
+                                               placeholder="Enter last name"
+                                               aria-required="true" />
+                                    <ValidationMessage For="() => Employee.Last_Name" class="text-danger small mt-1" />
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="username" class="form-label fw-semibold">
+                                    Username
+                                </label>
+                                <InputText id="username"
+                                           @bind-Value="Employee.Username"
+                                           class="form-control form-control-lg"
+                                           placeholder="Enter username"
+                                           aria-required="true" />
+                                <ValidationMessage For="() => Employee.Username" class="text-danger small mt-1" />
+                            </div>
+                        </div>
+
+                        <!-- Employment Details Section -->
+                        <div class="mb-4">
+                            <h5 class="text-muted text-uppercase small mb-3 pb-2 border-bottom">Employment Details</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <label for="job_title" class="form-label fw-semibold">
+                                        Job Title
+                                    </label>
+                                    <InputText id="job_title"
+                                               @bind-Value="Employee.Job_Title"
+                                               class="form-control form-control-lg"
+                                               placeholder="Enter job title"
+                                               aria-required="true" />
+                                    <ValidationMessage For="() => Employee.Job_Title" class="text-danger small mt-1" />
+                                </div>
+
+                                <div class="col-md-6 mb-4">
+                                    <label for="role" class="form-label fw-semibold">
+                                        Role
+                                    </label>
+                                    <InputText id="role"
+                                               @bind-Value="Employee.Role"
+                                               class="form-control form-control-lg"
+                                               placeholder="Enter role"
+                                               aria-required="true" />
+                                    <ValidationMessage For="() => Employee.Role" class="text-danger small mt-1" />
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <label for="specialty" class="form-label fw-semibold">
+                                        Specialty
+                                    </label>
+                                    <InputText id="specialty"
+                                               @bind-Value="Employee.Specialty"
+                                               class="form-control form-control-lg"
+                                               placeholder="Enter specialty" />
+                                    <ValidationMessage For="() => Employee.Specialty" class="text-danger small mt-1" />
+                                </div>
+
+                                <div class="col-md-6 mb-4">
+                                    <label for="salary" class="form-label fw-semibold">
+                                        Salary
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text">$</span>
+                                        <InputNumber id="salary"
+                                                     @bind-Value="Employee.Salary"
+                                                     class="form-control"
+                                                     placeholder="0.00" />
+                                    </div>
+                                    <ValidationMessage For="() => Employee.Salary" class="text-danger small mt-1" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Information Section -->
+                        <div class="mb-4">
+                            <h5 class="text-muted text-uppercase small mb-3 pb-2 border-bottom">Additional Information</h5>
+                            <div class="mb-4">
+                                <label for="personal_bio" class="form-label fw-semibold">
+                                    Personal Bio
+                                </label>
+                                <InputText id="personal_bio"
+                                           @bind-Value="Employee.Personal_Bio"
+                                           class="form-control form-control-lg"
+                                           placeholder="Enter personal bio" />
+                                <ValidationMessage For="() => Employee.Personal_Bio" class="text-danger small mt-1" />
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-end pt-3 border-top">
+                            <a href="/employees" class="btn btn-outline-secondary btn-lg px-4">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg px-4">
+                                Create Employee
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="card border-success mt-3">
+                <div class="card-body">
+                    <small class="text-muted">
+                        Fill out all required fields to create a new employee. The employee will be available immediately after creation.
+                    </small>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
-
-<div>
-    <a href="/employees">Back to List</a>
 </div>
 
 @code {

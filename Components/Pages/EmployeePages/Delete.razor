@@ -1,4 +1,4 @@
-﻿@page "/employees/delete"
+﻿@* @page "/employees/delete"
 @using Microsoft.EntityFrameworkCore
 @using FargoSpaCompany.Models
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
@@ -80,4 +80,4 @@
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/employees");
     }
-}
+} *@

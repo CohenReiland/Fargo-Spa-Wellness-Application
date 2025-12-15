@@ -4,54 +4,127 @@
 @using Microsoft.AspNetCore.Authorization
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
-
 @attribute [Authorize(Roles = "Admin")]
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Create Service</PageTitle>
 
-<h1>Create</h1>
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <!-- Header Card -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/services" class="text-decoration-none">Services</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Create New Service</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
 
-<h2>Service</h2>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <EditForm method="post" Model="Service" OnValidSubmit="AddService" FormName="create" Enhance>
-            <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" role="alert"/>
-            <div class="mb-3">
-                <label for="name" class="form-label">Name:</label> 
-                <InputText id="name" @bind-Value="Service.Name" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Service.Name" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="description" class="form-label">Description:</label> 
-                <InputText id="description" @bind-Value="Service.Description" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Service.Description" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="duration" class="form-label">Duration:</label> 
-                <InputNumber id="duration" @bind-Value="Service.Duration" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Service.Duration" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="cost" class="form-label">Cost:</label> 
-                <InputNumber id="cost" @bind-Value="Service.Cost" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Service.Cost" class="text-danger" /> 
-            </div>        
-            <button type="submit" class="btn btn-primary">Create</button>
-        </EditForm>
+            <!-- Main Form Card -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h4 class="mb-0">Create New Service</h4>
+                </div>
+                <div class="card-body p-4">
+                    <EditForm method="post" Model="Service" OnValidSubmit="AddService" FormName="create" Enhance>
+                        <DataAnnotationsValidator />
+
+                        <!-- Validation Summary -->
+                        <div class="alert alert-danger d-none" role="alert" id="validationAlert">
+                            <ValidationSummary />
+                        </div>
+
+                        <!-- Service Name -->
+                        <div class="mb-4">
+                            <label for="name" class="form-label fw-semibold">
+                                Service Name
+                            </label>
+                            <InputText id="name"
+                                       @bind-Value="Service.Name"
+                                       class="form-control form-control-lg"
+                                       placeholder="Enter service name"
+                                       aria-required="true" />
+                            <ValidationMessage For="() => Service.Name" class="text-danger small mt-1" />
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-semibold">
+                                Description
+                            </label>
+                            <InputText id="description"
+                                       @bind-Value="Service.Description"
+                                       class="form-control form-control-lg"
+                                       placeholder="Enter service description"
+                                       aria-required="true" />
+                            <ValidationMessage For="() => Service.Description" class="text-danger small mt-1" />
+                        </div>
+
+                        <!-- Duration and Cost Row -->
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label for="duration" class="form-label fw-semibold">
+                                    Duration (minutes)
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <InputNumber id="duration"
+                                                 @bind-Value="Service.Duration"
+                                                 class="form-control"
+                                                 placeholder="60"
+                                                 aria-required="true" />
+                                    <span class="input-group-text">min</span>
+                                </div>
+                                <ValidationMessage For="() => Service.Duration" class="text-danger small mt-1" />
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <label for="cost" class="form-label fw-semibold">
+                                    Cost
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text">$</span>
+                                    <InputNumber id="cost"
+                                                 @bind-Value="Service.Cost"
+                                                 class="form-control"
+                                                 placeholder="0.00"
+                                                 aria-required="true" />
+                                </div>
+                                <ValidationMessage For="() => Service.Cost" class="text-danger small mt-1" />
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-end pt-3 border-top">
+                            <a href="/services" class="btn btn-outline-secondary btn-lg px-4">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg px-4">
+                                Create Service
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="card border-success mt-3">
+                <div class="card-body">
+                    <small class="text-muted">
+                        Fill out all required fields to create a new service. The service will be available immediately after creation.
+                    </small>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
-
-<div>
-    <a href="/services">Back to List</a>
 </div>
 
 @code {
     [SupplyParameterFromForm]
     private Service Service { get; set; } = new();
 
-    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task AddService()
     {
         using var context = DbFactory.CreateDbContext();

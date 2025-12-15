@@ -4,33 +4,112 @@
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>User Details</PageTitle>
 
-<h1>Details</h1>
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <!-- Header Card -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/users" class="text-decoration-none">Users</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">User Details</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
 
-<div>
-    <h2>User</h2>
-    <hr />
-    @if (user is null)
-    {
-        <p><em>Loading...</em></p>
-    }
-    else {
-        <dl class="row">
-            <dt class="col-sm-2">Username</dt>
-            <dd class="col-sm-10">@user.Username</dd>
-            <dt class="col-sm-2">First_Name</dt>
-            <dd class="col-sm-10">@user.First_Name</dd>
-            <dt class="col-sm-2">Last_Name</dt>
-            <dd class="col-sm-10">@user.Last_Name</dd>
-            <dt class="col-sm-2">Role</dt>
-            <dd class="col-sm-10">@user.Role</dd>
-        </dl>
-        <div>
-            <a href="@($"/users/edit?id={user.ID}")">Edit</a> |
-            <a href="@($"/users")">Back to List</a>
+            @if (user is null)
+            {
+                <!-- Loading State -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-body text-center py-5">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-muted mb-0">Loading user details...</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <!-- Main Details Card -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h4 class="mb-0">User Details</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- User Name Header -->
+                        <div class="mb-4 pb-3 border-bottom">
+                            <h3 class="mb-1">@user.First_Name @user.Last_Name</h3>
+                            <p class="text-muted mb-0">@user.Username</p>
+                        </div>
+
+                        <!-- User Information -->
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card bg-light border-0">
+                                    <div class="card-body">
+                                        <h6 class="text-muted text-uppercase small mb-2">Username</h6>
+                                        <p class="mb-0 fw-semibold">@user.Username</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light border-0">
+                                    <div class="card-body">
+                                        <h6 class="text-muted text-uppercase small mb-2">Role</h6>
+                                        <p class="mb-0">
+                                            <span class="badge bg-primary fs-6">@user.Role</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light border-0">
+                                    <div class="card-body">
+                                        <h6 class="text-muted text-uppercase small mb-2">First Name</h6>
+                                        <p class="mb-0 fw-semibold">@user.First_Name</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light border-0">
+                                    <div class="card-body">
+                                        <h6 class="text-muted text-uppercase small mb-2">Last Name</h6>
+                                        <p class="mb-0 fw-semibold">@user.Last_Name</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Footer -->
+                    <div class="card-footer bg-white border-top py-3">
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="/users" class="btn btn-outline-secondary px-4">
+                                Back to List
+                            </a>
+                            <a href="@($"/users/edit?id={user.ID}")" class="btn btn-primary px-4">
+                                Edit User
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Info Card -->
+                <div class="card border-secondary mt-3">
+                    <div class="card-body">
+                        <small class="text-muted">
+                            <strong>User ID:</strong> @user.ID
+                        </small>
+                    </div>
+                </div>
+            }
         </div>
-    }
+    </div>
 </div>
 
 @code {

@@ -4,51 +4,119 @@
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Create User</PageTitle>
 
-<h1>Create</h1>
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <!-- Header Card -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/users" class="text-decoration-none">Users</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Create New User</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
 
-<h2>User</h2>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <EditForm method="post" Model="User" OnValidSubmit="AddUser" FormName="create" Enhance>
-            <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" role="alert"/>
-            <div class="mb-3">
-                <label for="username" class="form-label">Username:</label> 
-                <InputText id="username" @bind-Value="User.Username" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => User.Username" class="text-danger" /> 
-            </div>                
-            <div class="mb-3">
-                <label for="first_name" class="form-label">First_Name:</label> 
-                <InputText id="first_name" @bind-Value="User.First_Name" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => User.First_Name" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="last_name" class="form-label">Last_Name:</label> 
-                <InputText id="last_name" @bind-Value="User.Last_Name" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => User.Last_Name" class="text-danger" /> 
-            </div>        
-            <div class="mb-3">
-                <label for="role" class="form-label">Role:</label> 
-                <InputText id="role" @bind-Value="User.Role" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => User.Role" class="text-danger" /> 
-            </div>        
-            <button type="submit" class="btn btn-primary">Create</button>
-        </EditForm>
+            <!-- Main Form Card -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h4 class="mb-0">Create New User</h4>
+                </div>
+                <div class="card-body p-4">
+                    <EditForm method="post" Model="User" OnValidSubmit="AddUser" FormName="create" Enhance>
+                        <DataAnnotationsValidator />
+
+                        <!-- Validation Summary -->
+                        <div class="alert alert-danger d-none" role="alert" id="validationAlert">
+                            <ValidationSummary />
+                        </div>
+
+                        <!-- Username -->
+                        <div class="mb-4">
+                            <label for="username" class="form-label fw-semibold">
+                                Username
+                            </label>
+                            <InputText id="username"
+                                       @bind-Value="User.Username"
+                                       class="form-control form-control-lg"
+                                       placeholder="Enter username"
+                                       aria-required="true" />
+                            <ValidationMessage For="() => User.Username" class="text-danger small mt-1" />
+                        </div>
+
+                        <!-- Name Fields -->
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label for="first_name" class="form-label fw-semibold">
+                                    First Name
+                                </label>
+                                <InputText id="first_name"
+                                           @bind-Value="User.First_Name"
+                                           class="form-control form-control-lg"
+                                           placeholder="Enter first name"
+                                           aria-required="true" />
+                                <ValidationMessage For="() => User.First_Name" class="text-danger small mt-1" />
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <label for="last_name" class="form-label fw-semibold">
+                                    Last Name
+                                </label>
+                                <InputText id="last_name"
+                                           @bind-Value="User.Last_Name"
+                                           class="form-control form-control-lg"
+                                           placeholder="Enter last name"
+                                           aria-required="true" />
+                                <ValidationMessage For="() => User.Last_Name" class="text-danger small mt-1" />
+                            </div>
+                        </div>
+
+                        <!-- Role -->
+                        <div class="mb-4">
+                            <label for="role" class="form-label fw-semibold">
+                                Role
+                            </label>
+                            <InputText id="role"
+                                       @bind-Value="User.Role"
+                                       class="form-control form-control-lg"
+                                       placeholder="Enter role"
+                                       aria-required="true" />
+                            <ValidationMessage For="() => User.Role" class="text-danger small mt-1" />
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-end pt-3 border-top">
+                            <a href="/users" class="btn btn-outline-secondary btn-lg px-4">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg px-4">
+                                Create User
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="card border-success mt-3">
+                <div class="card-body">
+                    <small class="text-muted">
+                        Fill out all required fields to create a new user. The user will be available immediately after creation.
+                    </small>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
-
-<div>
-    <a href="/users">Back to List</a>
 </div>
 
 @code {
     [SupplyParameterFromForm]
     private User User { get; set; } = new();
 
-    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task AddUser()
     {
         using var context = DbFactory.CreateDbContext();

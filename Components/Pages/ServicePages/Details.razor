@@ -4,31 +4,95 @@
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Service Details</PageTitle>
 
-<h1>Service Details</h1>
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <!-- Header Card -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/services" class="text-decoration-none">Services</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Service Details</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
 
-<div>
-    <hr />
-    @if (service is null)
-    {
-        <p><em>Loading...</em></p>
-    }
-    else {
-        <dl class="row">
-            <dt class="col-sm-2">Name</dt>
-            <dd class="col-sm-10">@service.Name</dd>
-            <dt class="col-sm-2">Description</dt>
-            <dd class="col-sm-10">@service.Description</dd>
-            <dt class="col-sm-2">Duration</dt>
-            <dd class="col-sm-10">@service.Duration</dd>
-            <dt class="col-sm-2">Cost</dt>
-            <dd class="col-sm-10">@service.Cost</dd>
-        </dl>
-        <div>
-            <a href="@($"/services")">Back to List</a>
+            @if (service is null)
+            {
+                <!-- Loading State -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-body text-center py-5">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-muted mb-0">Loading service details...</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <!-- Main Details Card -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h4 class="mb-0">Service Details</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Service Name -->
+                        <div class="mb-4 pb-3 border-bottom">
+                            <h5 class="text-muted text-uppercase small mb-2">Service Name</h5>
+                            <p class="fs-4 fw-semibold mb-0">@service.Name</p>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4 pb-3 border-bottom">
+                            <h5 class="text-muted text-uppercase small mb-2">Description</h5>
+                            <p class="mb-0">@service.Description</p>
+                        </div>
+
+                        <!-- Duration and Cost Row -->
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="card bg-light border-0 h-100">
+                                    <div class="card-body">
+                                        <h5 class="text-muted text-uppercase small mb-2">Duration</h5>
+                                        <p class="fs-3 fw-bold text-primary mb-0">
+                                            @service.Duration <span class="fs-6 fw-normal text-muted">minutes</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light border-0 h-100">
+                                    <div class="card-body">
+                                        <h5 class="text-muted text-uppercase small mb-2">Cost</h5>
+                                        <p class="fs-3 fw-bold text-success mb-0">
+                                            $@service.Cost.ToString("F2")
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Footer -->
+                    <div class="card-footer bg-white border-top py-3">
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="/services" class="btn btn-outline-secondary px-4">
+                                Back to List
+                            </a>
+                            <a href="@($"/services/edit?id={service.ID}")" class="btn btn-primary px-4">
+                                Edit Service
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
         </div>
-    }
+    </div>
 </div>
 
 @code {
