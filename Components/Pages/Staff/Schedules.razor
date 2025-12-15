@@ -1,0 +1,316 @@
+﻿@page "/staff/schedule"
+@using Microsoft.EntityFrameworkCore
+@using FargoSpaCompany.Models
+@using FargoSpaCompany.Data
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@attribute [Authorize]
+@implements IAsyncDisposable
+@rendermode InteractiveServer
+@inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>My Schedule</PageTitle>
+
+<div class="container mt-4">
+    <h1 class="mb-4">My Weekly Schedule</h1>
+
+    @if (loading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Weekly Availability</h5>
+                <button class="btn btn-light btn-sm" @onclick="ToggleAddMode">
+                    <i class="bi bi-plus-circle"></i> Add New Day
+                </button>
+            </div>
+            <div class="card-body">
+                @if (showAddForm)
+                {
+                    <div class="alert alert-info">
+                        <h6>Add New Schedule</h6>
+                        <EditForm Model="newSchedule" OnValidSubmit="AddSchedule">
+                            <DataAnnotationsValidator />
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Day:</label>
+                                    <InputSelect @bind-Value="newSchedule.Day" class="form-select">
+                                        <option value="">-- Select Day --</option>
+                                        <option value="Monday">Monday</option>
+                                        <option value="Tuesday">Tuesday</option>
+                                        <option value="Wednesday">Wednesday</option>
+                                        <option value="Thursday">Thursday</option>
+                                        <option value="Friday">Friday</option>
+                                        <option value="Saturday">Saturday</option>
+                                        <option value="Sunday">Sunday</option>
+                                    </InputSelect>
+                                    <ValidationMessage For="() => newSchedule.Day" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Start Time:</label>
+                                    <InputText @bind-Value="newSchedule.Start_Time" class="form-control" placeholder="09:00" />
+                                    <ValidationMessage For="() => newSchedule.Start_Time" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">End Time:</label>
+                                    <InputText @bind-Value="newSchedule.End_Time" class="form-control" placeholder="17:00" />
+                                    <ValidationMessage For="() => newSchedule.End_Time" />
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-success me-2">
+                                        <i class="bi bi-check"></i> Save
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" @onclick="CancelAdd">
+                                        <i class="bi bi-x"></i> Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </EditForm>
+                    </div>
+                }
+
+                @if (!schedules.Any())
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-calendar-x"></i> You don't have any schedule set up yet. Click "Add New Day" to create your availability.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Hours</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var schedule in GetOrderedSchedules())
+                                {
+                                    <tr>
+                                        @if (editingScheduleId == schedule.ID)
+                                        {
+                                            <td>
+                                                <InputSelect @bind-Value="editSchedule.Day" class="form-select form-select-sm">
+                                                    <option value="Monday">Monday</option>
+                                                    <option value="Tuesday">Tuesday</option>
+                                                    <option value="Wednesday">Wednesday</option>
+                                                    <option value="Thursday">Thursday</option>
+                                                    <option value="Friday">Friday</option>
+                                                    <option value="Saturday">Saturday</option>
+                                                    <option value="Sunday">Sunday</option>
+                                                </InputSelect>
+                                            </td>
+                                            <td>
+                                                <InputText @bind-Value="editSchedule.Start_Time" class="form-control form-control-sm" />
+                                            </td>
+                                            <td>
+                                                <InputText @bind-Value="editSchedule.End_Time" class="form-control form-control-sm" />
+                                            </td>
+                                            <td>
+                                                @CalculateHours(editSchedule.Start_Time, editSchedule.End_Time) hours
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-success me-1" @onclick="SaveEdit">
+                                                    <i class="bi bi-check"></i> Save
+                                                </button>
+                                                <button class="btn btn-sm btn-secondary" @onclick="CancelEdit">
+                                                    <i class="bi bi-x"></i> Cancel
+                                                </button>
+                                            </td>
+                                        }
+                                        else
+                                        {
+                                            <td><strong>@schedule.Day</strong></td>
+                                            <td>@schedule.Start_Time</td>
+                                            <td>@schedule.End_Time</td>
+                                            <td>@CalculateHours(schedule.Start_Time, schedule.End_Time) hours</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-primary me-1" @onclick="() => StartEdit(schedule)">
+                                                    <i class="bi bi-pencil"></i> Edit
+                                                </button>
+                                                <button class="btn btn-sm btn-danger" @onclick="() => DeleteSchedule(schedule.ID)">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </button>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <strong>Total Weekly Hours:</strong> @CalculateTotalWeeklyHours() hours
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private ApplicationDbContext context = default!;
+    private List<StaffSchedule> schedules = new();
+    private bool loading = true;
+    private bool showAddForm = false;
+    private int currentStaffId;
+
+    private StaffSchedule newSchedule = new();
+    private StaffSchedule editSchedule = new();
+    private int editingScheduleId = 0;
+
+    private readonly string[] daysOrder = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
+
+    protected override async Task OnInitializedAsync()
+    {
+        context = DbFactory.CreateDbContext();
+
+        // Get the current logged-in staff member's ID
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var identityUserId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (identityUserId != null)
+        {
+            var employee = await context.Employees
+                .FirstOrDefaultAsync(e => e.IdentityUserId == identityUserId);
+
+            if (employee != null)
+            {
+                currentStaffId = employee.ID;
+                await LoadSchedules();
+            }
+        }
+
+        loading = false;
+    }
+
+    private async Task LoadSchedules()
+    {
+        schedules = await context.StaffSchedules
+            .Where(s => s.Employee_ID == currentStaffId)
+            .ToListAsync();
+    }
+
+    private IEnumerable<StaffSchedule> GetOrderedSchedules()
+    {
+        return schedules.OrderBy(s => Array.IndexOf(daysOrder, s.Day));
+    }
+
+    private void ToggleAddMode()
+    {
+        showAddForm = !showAddForm;
+        if (showAddForm)
+        {
+            newSchedule = new StaffSchedule { Employee_ID = currentStaffId };
+        }
+    }
+
+    private async Task AddSchedule()
+    {
+        // Check if day already exists
+        if (schedules.Any(s => s.Day.Equals(newSchedule.Day, StringComparison.OrdinalIgnoreCase)))
+        {
+            // Could add error message here
+            return;
+        }
+
+        newSchedule.Employee_ID = currentStaffId;
+        context.StaffSchedules.Add(newSchedule);
+        await context.SaveChangesAsync();
+
+        await LoadSchedules();
+        showAddForm = false;
+        newSchedule = new();
+    }
+
+    private void CancelAdd()
+    {
+        showAddForm = false;
+        newSchedule = new();
+    }
+
+    private void StartEdit(StaffSchedule schedule)
+    {
+        editingScheduleId = schedule.ID;
+        editSchedule = new StaffSchedule
+        {
+            ID = schedule.ID,
+            Employee_ID = schedule.Employee_ID,
+            Day = schedule.Day,
+            Start_Time = schedule.Start_Time,
+            End_Time = schedule.End_Time
+        };
+    }
+
+    private async Task SaveEdit()
+    {
+        var schedule = await context.StaffSchedules.FindAsync(editingScheduleId);
+        if (schedule != null)
+        {
+            schedule.Day = editSchedule.Day;
+            schedule.Start_Time = editSchedule.Start_Time;
+            schedule.End_Time = editSchedule.End_Time;
+
+            await context.SaveChangesAsync();
+            await LoadSchedules();
+        }
+
+        CancelEdit();
+    }
+
+    private void CancelEdit()
+    {
+        editingScheduleId = 0;
+        editSchedule = new();
+    }
+
+    private async Task DeleteSchedule(int scheduleId)
+    {
+        var schedule = await context.StaffSchedules.FindAsync(scheduleId);
+        if (schedule != null)
+        {
+            context.StaffSchedules.Remove(schedule);
+            await context.SaveChangesAsync();
+            await LoadSchedules();
+        }
+    }
+
+    private double CalculateHours(string startTime, string endTime)
+    {
+        if (string.IsNullOrEmpty(startTime) || string.IsNullOrEmpty(endTime))
+            return 0;
+
+        try
+        {
+            var start = TimeSpan.Parse(startTime);
+            var end = TimeSpan.Parse(endTime);
+            return (end - start).TotalHours;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private double CalculateTotalWeeklyHours()
+    {
+        return schedules.Sum(s => CalculateHours(s.Start_Time, s.End_Time));
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
