@@ -3,6 +3,8 @@
 @using FargoSpaCompany.Models
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
 
 <PageTitle>User Details</PageTitle>
 
@@ -92,19 +94,7 @@
                             <a href="/users" class="btn btn-outline-secondary px-4">
                                 Back to List
                             </a>
-                            <a href="@($"/users/edit?id={user.ID}")" class="btn btn-primary px-4">
-                                Edit User
-                            </a>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Additional Info Card -->
-                <div class="card border-secondary mt-3">
-                    <div class="card-body">
-                        <small class="text-muted">
-                            <strong>User ID:</strong> @user.ID
-                        </small>
                     </div>
                 </div>
             }

@@ -1,14 +1,15 @@
 ﻿@page "/appointments/create"
 @using Microsoft.EntityFrameworkCore
 @using FargoSpaCompany.Models
-@using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.Security.Claims
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @rendermode InteractiveServer
-@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Registered")]
 
 <PageTitle>Schedule Appointment</PageTitle>
 

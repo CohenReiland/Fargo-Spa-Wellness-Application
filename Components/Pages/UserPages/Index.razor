@@ -3,8 +3,8 @@
 @using FargoSpaCompany.Models
 @using FargoSpaCompany.Data
 @using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
 @rendermode InteractiveServer
-@attribute [Authorize]
 @implements IAsyncDisposable
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 

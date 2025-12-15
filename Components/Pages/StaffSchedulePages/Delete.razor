@@ -1,4 +1,4 @@
-﻿@page "/staffschedules/delete"
+﻿@* @page "/staffschedules/delete"
 @using Microsoft.EntityFrameworkCore
 @using FargoSpaCompany.Models
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
@@ -64,4 +64,4 @@
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/staffschedules");
     }
-}
+} *@

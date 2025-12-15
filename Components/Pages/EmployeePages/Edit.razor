@@ -4,6 +4,9 @@
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
+
 <PageTitle>Edit Employee</PageTitle>
 
 <div class="container-fluid py-4">
@@ -173,15 +176,6 @@
                                 </button>
                             </div>
                         </EditForm>
-                    </div>
-                </div>
-
-                <!-- Info Card -->
-                <div class="card border-info mt-3">
-                    <div class="card-body">
-                        <small class="text-muted">
-                            Make sure all information is accurate before saving. Changes will be reflected immediately across the system.
-                        </small>
                     </div>
                 </div>
             }

@@ -4,6 +4,9 @@
 @inject IDbContextFactory<FargoSpaCompany.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
+
 <PageTitle>Employee Details</PageTitle>
 
 <div class="container-fluid py-4">
@@ -136,19 +139,7 @@
                             <a href="/employees" class="btn btn-outline-secondary px-4">
                                 Back to List
                             </a>
-                            <a href="@($"/employees/edit?id={employee.ID}")" class="btn btn-primary px-4">
-                                Edit Employee
-                            </a>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Additional Info Card -->
-                <div class="card border-secondary mt-3">
-                    <div class="card-body">
-                        <small class="text-muted">
-                            <strong>Employee ID:</strong> @employee.ID
-                        </small>
                     </div>
                 </div>
             }

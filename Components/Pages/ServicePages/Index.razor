@@ -80,11 +80,9 @@
                                             <td>@service.Cost.ToString("C")</td>
                                         }
                                         <td>
-                                            <AuthorizeView Roles="Admin">
-                                                <a class="btn btn-sm btn-warning" href="@($"services/edit?id={service.ID}")">Edit</a>
-                                            </AuthorizeView>
                                             <a class="btn btn-sm btn-primary" href="@($"services/details?id={service.ID}")">Details</a>
                                             <AuthorizeView Roles="Admin">
+                                                <a class="btn btn-sm btn-warning" href="@($"services/edit?id={service.ID}")">Edit</a>
                                                 <button class="btn btn-sm btn-danger" @onclick="() => DeleteService(service.ID)">Delete</button>
                                             </AuthorizeView>
                                         </td>
