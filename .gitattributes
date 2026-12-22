@@ -61,3 +61,6 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Blazor components: count them as C# on GitHub instead of HTML
+*.razor linguist-language=C#
